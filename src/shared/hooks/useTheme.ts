@@ -2,7 +2,13 @@
 import { useEffect, useState } from "react";
 
 const useTheme = () => {
-    const [dark, setDark] = useState(false);
+
+    const render = () => {
+        const isSaved = localStorage.getItem("theme")
+        return isSaved ? true : false
+    }
+
+    const [dark, setDark] = useState(render());
 
     useEffect(() => {
         const saved = localStorage.getItem("theme");

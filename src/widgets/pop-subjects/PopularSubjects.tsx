@@ -7,12 +7,11 @@ import {
     Dna,
     Globe,
     Beaker,
-    BookText,
     Languages,
     Sparkles,
     ArrowRight
 } from 'lucide-react';
-import { Badge } from '@/shared/badge/Badge';
+import Badge from '@/shared/ui/badge';
 
 interface ISubjectCardProps {
     title: string;
@@ -37,18 +36,13 @@ const SubjectCard = ({
 }: ISubjectCardProps) => {
     return (
         <Link href={href} className="group block">
-            <div className="relative p-6 bg-white dark:bg-[#1E1E2E] rounded-2xl 
+            <div className="relative p-6 bg-white dark:bg-secondary-dark rounded-2xl 
                           shadow-sm hover:shadow-xl dark:shadow-gray-900/30
-                          border border-gray-100 dark:border-gray-800
-                          hover:border-[#3D8D7A]/30 dark:hover:border-[#3D8D7A]/50
+                          border border-gray-100 dark:border-divider
+                           
                           transition-all duration-300
-                          hover:-translate-y-1">
+                          hover:-translate-y-1 h-60">
 
-                {/* Верхний акцентный градиент */}
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradientFrom} ${gradientTo} 
-                              rounded-t-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
-
-                {/* Иконка и эмодзи */}
                 <div className="relative mb-5">
                     <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${gradientFrom} ${gradientTo} 
                                   flex items-center justify-center text-white shadow-md
@@ -56,12 +50,6 @@ const SubjectCard = ({
                                   transition-all duration-300`}>
                         <span className="text-2xl">{icon}</span>
                     </div>
-                    {emoji && (
-                        <span className="absolute -top-2 -right-2 text-2xl 
-                                       opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            {emoji}
-                        </span>
-                    )}
                 </div>
 
                 <div className="space-y-3">
@@ -95,7 +83,7 @@ const SubjectCard = ({
 const PopularSubjects = () => {
     const subjects = [
         {
-            title: "Математика",
+            title: "Алгебра",
             description: "Алгебра, геометрия, тригонометрия",
             icon: <Calculator size={32} />,
             emoji: "📐",
@@ -155,16 +143,6 @@ const PopularSubjects = () => {
             testCount: 34
         },
         {
-            title: "Литература",
-            description: "Классическая и современная",
-            icon: <BookText size={32} />,
-            emoji: "📚",
-            gradientFrom: "from-[#1C352D]",
-            gradientTo: "to-[#2a4a3f]",
-            href: "/subjects/literature",
-            testCount: 27
-        },
-        {
             title: "Русский язык",
             description: "Грамматика и орфография",
             icon: <Languages size={32} />,
@@ -175,14 +153,14 @@ const PopularSubjects = () => {
             testCount: 39
         },
         {
-            title: "Информатика",
-            description: "Программирование, алгоритмы",
-            icon: <Calculator size={32} />,
-            emoji: "💻",
-            gradientFrom: "from-[#1C352D]",
-            gradientTo: "to-[#3D8D7A]",
-            href: "/subjects/informatics",
-            testCount: 25
+            title: "Кыргызский язык",
+            description: "Грамматика и орфография",
+            icon: <Languages size={32} />,
+            emoji: "🔤",
+            gradientFrom: "from-[#3D8D7A]",
+            gradientTo: "to-[#1C352D]",
+            href: "/subjects/russian",
+            testCount: 39
         },
         {
             title: "Английский язык",
@@ -200,15 +178,7 @@ const PopularSubjects = () => {
 
     return (
         <section className="relative py-24 overflow-hidden 
-                          bg-white dark:bg-[#0A0A0F]">
-
-            <div className="absolute inset-0 overflow-hidden pointer-events-none 
-                          dark:hidden block">
-                <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-to-br 
-                              from-[#1C352D]/5 to-[#3D8D7A]/5 rounded-full blur-3xl"></div>
-                <div className="absolute bottom-0 right-0 w-96 h-96 bg-gradient-to-tr 
-                              from-[#3D8D7A]/5 to-[#1C352D]/5 rounded-full blur-3xl"></div>
-            </div>
+                          bg-white dark:bg-dark">
 
             <div className="absolute inset-0 overflow-hidden pointer-events-none 
                           hidden dark:block">
@@ -220,7 +190,7 @@ const PopularSubjects = () => {
 
             <div className="relative max-w-[1280px] mx-auto px-4">
                 <div className="max-w-2xl mx-auto text-center mb-16">
-                      <Badge
+                    <Badge
                         icon={Sparkles}
                         title='Предметы'
                     />
@@ -251,27 +221,6 @@ const PopularSubjects = () => {
                             testCount={subject.testCount}
                         />
                     ))}
-                </div>
-
-                <div className="text-center mt-16">
-                    <Link
-                        href="/subjects"
-                        className="group inline-flex items-center gap-3 px-8 py-4 
-                                 bg-gradient-to-r from-[#1C352D] to-[#3D8D7A] 
-                                 text-white rounded-xl font-semibold
-                                 hover:shadow-2xl hover:shadow-[#3D8D7A]/30 
-                                 dark:hover:shadow-[#3D8D7A]/20
-                                 transform hover:-translate-y-0.5
-                                 transition-all duration-300"
-                    >
-                        <span>Все предметы</span>
-                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 
-                                             transition-transform duration-300" />
-                    </Link>
-
-                    <p className="text-sm text-gray-400 dark:text-gray-500 mt-4">
-                        и еще 5 предметов в разработке
-                    </p>
                 </div>
             </div>
         </section>

@@ -1,2 +1,2 @@
-import { heroui } from "@heroui/react";
-export default heroui();    
+import { nextui } from "@nextui-org/react";
+export default nextui();    

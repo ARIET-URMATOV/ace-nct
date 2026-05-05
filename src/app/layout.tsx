@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Jost, Arimo } from "next/font/google";
-import { HeroUIProvider } from "@heroui/system";
 import "./styles/globals.css";
-import NextIntlProvider from "./providers/NextIntlProvider";
-import { ThemeProvider } from "./providers/ThemeProvider";
+import Layout from "./_layout";
+import Providers from "./providers";
 
 const jost = Jost({
   variable: "--font-jost",
@@ -14,7 +13,6 @@ const arimo = Arimo({
   variable: "--font-arimo",
   subsets: ["latin", "cyrillic"]
 })
-
 
 export const metadata: Metadata = {
   title: "AceNCT — Подготовка к НЦТ",
@@ -30,12 +28,13 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Ariet" }],
   creator: "AceNCT",
+  metadataBase: new URL('http://localhost:3000'),
 
   openGraph: {
     title: "AceNCT — Подготовка к НЦТ с умом",
     description:
       "Проходите тесты НЦТ, отслеживайте прогресс и повышайте свои результаты.",
-    url: "https://acenct.com",
+    url: "http://localhost:3000",
     siteName: "AceNCT",
     images: [
       {
@@ -65,16 +64,33 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  const saved = localStorage.getItem('theme');
+                  const isDark = saved === 'dark' || 
+                    (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                  
+                  if (isDark) {
+                    document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${jost.variable} ${arimo.variable}  antialiased `}
       >
-        <HeroUIProvider>
-          <NextIntlProvider>
-            <ThemeProvider>
-              {children}
-            </ThemeProvider>
-          </NextIntlProvider>
-        </HeroUIProvider>
+        <Providers>
+          <Layout>{children}</Layout>
+        </Providers>
       </body>
     </html>
   );

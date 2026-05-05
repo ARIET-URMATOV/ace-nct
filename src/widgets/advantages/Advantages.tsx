@@ -5,9 +5,9 @@ import {
     Brain,
     TrendingUp,
     Sparkles,
-    ArrowUpRight
+    ArrowUpRight,
 } from 'lucide-react';
-import { Badge } from '@/shared/badge/Badge';
+import Badge from '@/shared/ui/badge';
 
 interface IAdvantageCardProps {
     problem: string;
@@ -20,20 +20,14 @@ const AdvantageCard = ({ problem, solution, icon, number }: IAdvantageCardProps)
     return (
         <div className="group relative isolate">
             {/* Карточка */}
-            <div className="relative bg-white/90 dark:bg-[#1E1E2E]/90 backdrop-blur-sm 
+            <div className="relative bg-white/90 dark:bg-secondary-dark backdrop-blur-sm 
                           rounded-3xl p-8 
-                          border border-gray-100 dark:border-gray-800 shadow-sm
+                          border border-gray-100 dark:border-divider shadow-sm
                           hover:shadow-2xl hover:shadow-[#3D8D7A]/20 dark:hover:shadow-[#3D8D7A]/10
                           hover:border-[#3D8D7A]/20 dark:hover:border-[#3D8D7A]/30
                           transition-all duration-500 ease-out
                           hover:-translate-y-2
                           z-10">
-
-                {/* Декоративный уголок */}
-                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br 
-                              from-[#1C352D]/5 dark:from-[#3D8D7A]/10 
-                              to-[#3D8D7A]/5 dark:to-[#1C352D]/10 
-                              rounded-bl-[100px] rounded-tr-3xl -z-10"></div>
 
                 {/* Номер и иконка */}
                 <div className="flex items-start justify-between mb-6">
@@ -117,27 +111,8 @@ const Advantages = () => {
     ];
 
     return (
-        <section className="relative py-32 bg-gradient-to-b from-white to-gray-50 
-                          dark:from-[#0A0A0F] dark:to-[#111117] overflow-hidden">
-
-            {/* Фоновые декоративные элементы для светлой темы */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none 
-                          dark:hidden block">
-                <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br 
-                              from-[#1C352D]/5 to-[#3D8D7A]/5 rounded-full blur-3xl"></div>
-                <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr 
-                              from-[#3D8D7A]/5 to-[#1C352D]/5 rounded-full blur-3xl"></div>
-            </div>
-
-            {/* Фоновые декоративные элементы для темной темы */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none 
-                          hidden dark:block">
-                <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br 
-                              from-[#1C352D]/20 to-[#3D8D7A]/20 rounded-full blur-3xl"></div>
-                <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr 
-                              from-[#3D8D7A]/20 to-[#1C352D]/20 rounded-full blur-3xl"></div>
-            </div>
-
+        <section className="relative pt-32 from-white to-gray-50 
+                          dark:bg-dark overflow-hidden">
             <div className="relative max-w-[1280px] mx-auto px-4">
                 {/* Заголовок */}
                 <div className="max-w-3xl mx-auto text-center mb-20">
@@ -176,7 +151,7 @@ const Advantages = () => {
                 {/* CTA Блок */}
                 <div className="mt-20 text-center">
                     <div className="inline-flex flex-col sm:flex-row items-center gap-4 
-                                  p-1 bg-white dark:bg-[#1E1E2E] rounded-2xl 
+                                  p-1 bg-white dark:bg-secondary-dark rounded-2xl 
                                   shadow-lg hover:shadow-xl dark:shadow-gray-900/50
                                   transition-shadow">
                         <span className="text-gray-500 dark:text-gray-400 px-4">

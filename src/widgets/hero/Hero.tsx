@@ -1,12 +1,13 @@
 import Image from "next/image";
-import heroImg from "./assets/hero-image.png"
+import MainButton from "@/shared/ui/button";
+import Badge from "@/shared/ui/badge";
+import { PagesConfig } from "@/shared/config/pages.config";
 import { Flame } from 'lucide-react';
-import { ContactButton } from "@/shared/cta-btn/ContactButton";
-import { Badge } from "@/shared/badge/Badge";
+import heroImg from "./assets/hero-image.png"
 
 const Hero = () => {
     return (
-        <div className='pt-6 sm:pt-8 md:pt-10 overflow-hidden dark:bg-[#0A0A0F]'>
+        <div className='pt-6 sm:pt-8 md:pt-10 overflow-hidden dark:bg-dark'>
             <div className='max-w-[1280px] mx-auto px-4 sm:px-6 md:px-8 flex flex-col lg:flex-row justify-between items-center gap-8 md:gap-10 lg:gap-12'>
                 <div className='flex flex-col gap-4 sm:gap-5 items-start w-full lg:w-1/2 text-center lg:text-left'>
                     <Badge title="НЦТ 2026" icon={Flame} />
@@ -20,11 +21,7 @@ const Hero = () => {
                         с тестами и мгновенной проверкой.
                     </p>
                     <div className="w-full sm:w-auto flex justify-center lg:justify-start mt-2">
-                        <ContactButton
-                            href="/test"
-                            title="Пройти пробный тест"
-                            icon={Flame}
-                        />
+                        <MainButton toPath={PagesConfig.TESTS} text="Пройти пробный тест" endDecor={Flame} />
                     </div>
                 </div>
 

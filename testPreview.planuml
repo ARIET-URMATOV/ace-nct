@@ -1,0 +1,29 @@
+@startuml
+scale 1.5
+skinparam packageStyle rect
+
+package "Vertical Scaling (Scale Up)" #Pink {
+  node "Server" {
+    [App]
+    note right: + RAM\n+ CPU\n+ SSD
+  }
+}
+
+package "Horizontal Scaling (Scale Out)" #LightGreen {
+  node "Node 1" {
+    [App 1]
+  }
+  node "Node 2" {
+    [App 2]
+  }
+  node "Node 3" {
+    [App 3]
+  }
+  [Load Balancer] --> "Node 1"
+  [Load Balancer] --> "Node 2"
+  [Load Balancer] --> "Node 3"
+}
+
+note top of "Vertical Scaling (Scale Up)": Один мощный компьютер
+note top of "Horizontal Scaling (Scale Out)": Много обычных компьютеров
+@enduml

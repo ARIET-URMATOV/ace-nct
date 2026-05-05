@@ -1,13 +1,624 @@
 {
   "HomePage": {
-    "header":{
-      "homeTitle":"Home",
-      "testsTitle":"Tests",
-      "subjectsTitle":"Subjects"
+    "header": {
+      "homeTitle": "Home",
+      "testsTitle": "Tests",
+      "subjectsTitle": "Subjects"
     },
-    "buttons":{
-      "login":"Login in",
-      "signUp":"Sign Up"
+    "buttons": {
+      "login": "Login in",
+      "signUp": "Sign Up"
+    }
+  },
+  "TestPage": {
+    "forClass11": {
+      "biology": {
+        "absolute": {
+          "q1": {
+            "title": "Who carries out the selection process?",
+            "answers": {
+              "A": "natural factors",
+              "B": "human",
+              "C": "microorganisms"
+            }
+          },
+          "q2": {
+            "title": "What is the name of selection carried out by humans?",
+            "answers": {
+              "A": "artificial",
+              "B": "stabilizing",
+              "C": "driving",
+              "D": "natural"
+            }
+          },
+          "q3": {
+            "title": "What is the name for the totality of diverse relationships between organisms and the environment?",
+            "answers": {
+              "A": "struggle for existence",
+              "B": "natural selection",
+              "C": "adaptation",
+              "D": "artificial selection"
+            }
+          },
+          "q4": {
+            "title": "What is the name of the process in nature where the most adapted individuals survive and reproduce?",
+            "answers": {
+              "A": "natural selection",
+              "B": "struggle for existence",
+              "C": "artificial selection",
+              "D": "speciation"
+            }
+          },
+          "q5": {
+            "title": "What is the name for the resemblance of unprotected organisms to protected species?",
+            "answers": {
+              "A": "mimicry",
+              "B": "protective coloration",
+              "C": "release of toxic substances",
+              "D": "intimidating coloration"
+            }
+          },
+          "q6": {
+            "title": "Which structures belong to homologous organs:",
+            "answers": {
+              "A": "human hand, whale flipper, bat wing",
+              "B": "crab gills and fish gills",
+              "C": "mimosa leaves and cactus spines",
+              "D": "locust wing, bird wing, butterfly wing"
+            }
+          },
+          "q7": {
+            "title": "What concept explains the resemblance of unprotected insects to protected species?",
+            "answers": {
+              "A": "mimicry",
+              "B": "warning coloration",
+              "C": "chemical defense",
+              "D": "intimidating coloration"
+            }
+          },
+          "q8": {
+            "title": "Which form of variability leads to increased differences within a species and the formation of new species?",
+            "answers": {
+              "A": "compensatory",
+              "B": "correlative",
+              "C": "combinative",
+              "D": "modification"
+            }
+          },
+          "q9": {
+            "title": "Which answer gives the correct definition of a species?",
+            "answers": {
+              "A": "a group of individuals living in a specific area",
+              "B": "a group of similar individuals that freely interbreed and produce fertile offspring",
+              "C": "individuals resistant to environmental factors",
+              "D": "a certain number of individuals"
+            }
+          },
+          "q10": {
+            "title": "What process is observed when populations become isolated?",
+            "answers": {
+              "A": "accumulation of genetic differences",
+              "B": "all individuals become identical",
+              "C": "formation of hybrids",
+              "D": "increased migration"
+            }
+          },
+          "q11": {
+            "title": "What is geographic isolation?",
+            "answers": {
+              "A": "separation by mountains, rivers, seas",
+              "B": "reproduction at different times",
+              "C": "different behavior",
+              "D": "genetic incompatibility"
+            }
+          },
+          "q12": {
+            "title": "What is the main reason for the emergence of new species in nature?",
+            "answers": {
+              "A": "human economic activity",
+              "B": "organisms' striving for improvement",
+              "C": "tendency toward complexity of living matter",
+              "D": "preservation of hereditary changes by natural selection"
+            }
+          },
+          "q13": {
+            "title": "Which is NOT considered one of the main driving forces of evolution?",
+            "answers": {
+              "A": "struggle for existence",
+              "B": "hereditary variability",
+              "C": "natural selection",
+              "D": "modification variability"
+            }
+          },
+          "q14": {
+            "title": "Which form of natural selection favors individuals with average traits?",
+            "answers": {
+              "A": "disruptive",
+              "B": "stabilizing",
+              "C": "driving",
+              "D": "sexual"
+            }
+          },
+          "q15": {
+            "title": "What appears in a population as a result of the mutational process?",
+            "answers": {
+              "A": "hereditary changes",
+              "B": "disappearance of harmful individuals",
+              "C": "change in population size",
+              "D": "increased migration"
+            }
+          }
+        },
+        "relative": {
+          "q1": {
+            "title": "Why does the result of artificial selection differ from the result of natural selection?",
+            "answers": {
+              "A": "in artificial selection only traits useful to humans are accumulated",
+              "B": "in artificial selection all individuals survive",
+              "C": "in artificial selection species form faster",
+              "D": "in artificial selection animals do not change"
+            }
+          },
+          "q2": {
+            "title": "If humans stop conducting artificial selection on domestic animals, what will they become after several generations?",
+            "answers": {
+              "A": "they will remain purebred",
+              "B": "they will resemble their wild ancestors, with diverse traits appearing",
+              "C": "they will completely disappear",
+              "D": "they will independently adapt to humans"
+            }
+          },
+          "q3": {
+            "title": "Which form of the struggle for existence is the most intense and why?",
+            "answers": {
+              "A": "intraspecific, because individuals of the same species need the same resources",
+              "B": "interspecific, because they eat each other",
+              "C": "with climatic conditions, because it is difficult to adapt to them",
+              "D": "all forms are equally intense"
+            }
+          },
+          "q4": {
+            "title": "Why might some individuals with useful traits still fail to survive?",
+            "answers": {
+              "A": "because the useful traits are insufficient",
+              "B": "because random factors (fire, flood, disease) also play a major role",
+              "C": "because they are lazy",
+              "D": "because they have more disadvantages than other individuals"
+            }
+          },
+          "q5": {
+            "title": "Why is mimicry (resemblance of unprotected animals to poisonous species) an effective defense method?",
+            "answers": {
+              "A": "because predators, once poisoned by a poisonous species, remember their coloration and avoid similar ones",
+              "B": "because similar species also become poisonous",
+              "C": "because they start running faster",
+              "D": "because they find more food"
+            }
+          },
+          "q6": {
+            "title": "Why are a bird's wing and a butterfly's wing not homologous but analogous organs?",
+            "answers": {
+              "A": "because their origin is different (forelimbs and body outgrowths), but the function is the same (flight)",
+              "B": "because they have the same origin but different functions",
+              "C": "because they live in different environments",
+              "D": "because they are different in size"
+            }
+          },
+          "q7": {
+            "title": "Why is the struggle for existence an important driving force of evolution?",
+            "answers": {
+              "A": "because it increases the number of individuals",
+              "B": "because it leads to natural selection (the strong survive, the weak die)",
+              "C": "because it helps organisms become stronger",
+              "D": "because it ensures an abundance of food"
+            }
+          },
+          "q8": {
+            "title": "Why is mutational variability the main material of evolution?",
+            "answers": {
+              "A": "because it occurs frequently",
+              "B": "because it is hereditary and provides new traits for natural selection",
+              "C": "because it is always beneficial",
+              "D": "because it is immediately noticeable"
+            }
+          },
+          "q9": {
+            "title": "If individuals from two populations live together but do not interbreed or produce sterile offspring, what does this mean?",
+            "answers": {
+              "A": "they belong to the same species",
+              "B": "they belong to different species (reproductive isolation has occurred)",
+              "C": "a mutation occurred in one of them",
+              "D": "they are close relatives"
+            }
+          },
+          "q10": {
+            "title": "Why is the effect of genetic drift stronger in a small population than in a large one?",
+            "answers": {
+              "A": "in a small population, random factors (death of a few individuals) have a major impact on the gene pool",
+              "B": "in a small population there are more mutations",
+              "C": "in a small population there is no natural selection",
+              "D": "in a small population individuals reproduce quickly"
+            }
+          },
+          "q11": {
+            "title": "If two populations are separated by a river, what might happen to them over time?",
+            "answers": {
+              "A": "they will always remain the same",
+              "B": "due to geographic isolation, genetic differences will accumulate and they may become different species",
+              "C": "they will become similar to each other",
+              "D": "they will adapt to crossing the river"
+            }
+          },
+          "q12": {
+            "title": "Why are there so many endemic species on the Galápagos Islands that are not found anywhere else?",
+            "answers": {
+              "A": "because the climate there is comfortable",
+              "B": "because under conditions of isolation from the mainland, evolution proceeded along its own unique path",
+              "C": "because there are few people there",
+              "D": "because there is a lot of food there"
+            }
+          },
+          "q13": {
+            "title": "If there is no hereditary variability in a population, can natural selection occur?",
+            "answers": {
+              "A": "yes, because there is a struggle for existence",
+              "B": "no, because selection requires material (diversity of traits)",
+              "C": "yes, but more slowly",
+              "D": "yes, because conditions change"
+            }
+          },
+          "q14": {
+            "title": "Under what conditions does stabilizing selection work most actively?",
+            "answers": {
+              "A": "when conditions are stable (unchanging)",
+              "B": "when conditions change rapidly",
+              "C": "when the population is small",
+              "D": "when humans intervene"
+            }
+          },
+          "q15": {
+            "title": "What would happen to evolution if the mutational process stopped?",
+            "answers": {
+              "A": "nothing, evolution would continue",
+              "B": "evolution would gradually stop because no new traits would appear",
+              "C": "evolution would accelerate",
+              "D": "all individuals would become identical"
+            }
+          }
+        }
+      }
+    },
+    "forClass9": {
+      "biology": {
+        "absolute": {
+          "q1": {
+            "title": "What is a cell?",
+            "answers": {
+              "A": "the smallest particle of non-living substances",
+              "B": "the basic structural unit of all living organisms",
+              "C": "the mechanical part of tissues",
+              "D": "the chemical composition of organs"
+            }
+          },
+          "q2": {
+            "title": "What functions do pigment-free plastids perform?",
+            "answers": {
+              "A": "photosynthesis",
+              "B": "coloration",
+              "C": "storage of substances",
+              "D": "movement"
+            }
+          },
+          "q3": {
+            "title": "What gives strength to a plant cell?",
+            "answers": {
+              "A": "cytoplasm",
+              "B": "cell wall",
+              "C": "nucleus",
+              "D": "vacuole"
+            }
+          },
+          "q4": {
+            "title": "On the surface of which organelle are ribosomes located?",
+            "answers": {
+              "A": "mitochondria",
+              "B": "Golgi apparatus",
+              "C": "endoplasmic reticulum",
+              "D": "lysosome"
+            }
+          },
+          "q5": {
+            "title": "Which nucleotide is not part of DNA?",
+            "answers": {
+              "A": "adenine",
+              "B": "guanine",
+              "C": "cytosine",
+              "D": "uracil"
+            }
+          },
+          "q6": {
+            "title": "What does the inner membrane of mitochondria form?",
+            "answers": {
+              "A": "cristae",
+              "B": "grana",
+              "C": "thylakoids",
+              "D": "vacuoles"
+            }
+          },
+          "q7": {
+            "title": "Which of the following belongs to prokaryotes?",
+            "answers": {
+              "A": "plants",
+              "B": "animals",
+              "C": "bacteria",
+              "D": "fungi"
+            }
+          },
+          "q8": {
+            "title": "What is the main source of energy in the cell?",
+            "answers": {
+              "A": "ATP",
+              "B": "glucose",
+              "C": "starch",
+              "D": "glycogen"
+            }
+          },
+          "q9": {
+            "title": "Where and in which process does ATP synthesis mainly occur in the cell?",
+            "answers": {
+              "A": "photosynthesis — in chloroplasts",
+              "B": "cellular respiration — in mitochondria",
+              "C": "protein synthesis — in ribosomes",
+              "D": "substance transport — in endoplasmic reticulum"
+            }
+          },
+          "q10": {
+            "title": "Which substances contain nitrogen?",
+            "answers": {
+              "A": "carbohydrates",
+              "B": "fats",
+              "C": "proteins",
+              "D": "minerals"
+            }
+          },
+          "q11": {
+            "title": "Which nitrogenous base does A (adenine) pair with in RNA?",
+            "answers": {
+              "A": "G (guanine)",
+              "B": "T (thymine)",
+              "C": "C (cytosine)",
+              "D": "U (uracil)"
+            }
+          },
+          "q12": {
+            "title": "Which element is present in the greatest amount in the cell?",
+            "answers": {
+              "A": "carbon",
+              "B": "oxygen",
+              "C": "hydrogen",
+              "D": "nitrogen"
+            }
+          },
+          "q13": {
+            "title": "What separates the contents of the nucleus from the cytoplasm?",
+            "answers": {
+              "A": "endoplasmic reticulum",
+              "B": "nuclear envelope",
+              "C": "vacuole",
+              "D": "ribosome"
+            }
+          },
+          "q14": {
+            "title": "How many different amino acids are found in proteins?",
+            "answers": {
+              "A": "5",
+              "B": "10",
+              "C": "20",
+              "D": "100"
+            }
+          },
+          "q15": {
+            "title": "Which process belongs to dissimilation?",
+            "answers": {
+              "A": "photosynthesis",
+              "B": "protein synthesis",
+              "C": "breakdown of substances",
+              "D": "DNA synthesis"
+            }
+          },
+          "q16": {
+            "title": "What is the main building material of the cell membrane?",
+            "answers": {
+              "A": "proteins",
+              "B": "lipids",
+              "C": "carbohydrates",
+              "D": "water"
+            }
+          },
+          "q17": {
+            "title": "Where is glycogen mainly stored?",
+            "answers": {
+              "A": "in the liver and muscles",
+              "B": "in the brain",
+              "C": "in blood vessels",
+              "D": "in bones"
+            }
+          },
+          "q18": {
+            "title": "Which elements make up 98% of the dry mass of the cell?",
+            "answers": {
+              "A": "C, H, O, N",
+              "B": "Fe, Cu, Zn, Mg",
+              "C": "Na, K, Ca, Cl",
+              "D": "P, S, B, Br"
+            }
+          }
+        },
+        "relative": {
+          "q1": {
+            "title": "Considering that a cell is 80% water, how can we explain the high content of C, H, O, N elements?",
+            "answers": {
+              "A": "these elements are present both in water and in organic substances",
+              "B": "they are lighter than other elements",
+              "C": "they come from the air",
+              "D": "they are colorless"
+            }
+          },
+          "q2": {
+            "title": "Why is carbon the most important element in a cell?",
+            "answers": {
+              "A": "because there is a lot of it",
+              "B": "because it can form a wide variety of bonds with other elements",
+              "C": "because it is colored",
+              "D": "because it is heavy"
+            }
+          },
+          "q3": {
+            "title": "What happens in diabetes?",
+            "answers": {
+              "A": "blood glucose level is not regulated",
+              "B": "a lot of glycogen is produced",
+              "C": "starch is not digested",
+              "D": "fats accumulate in large amounts"
+            }
+          },
+          "q4": {
+            "title": "How do fat-soluble substances pass through the membrane?",
+            "answers": {
+              "A": "through proteins",
+              "B": "directly through the lipid layer",
+              "C": "through special channels",
+              "D": "they cannot pass"
+            }
+          },
+          "q5": {
+            "title": "Why can't viruses be called cells?",
+            "answers": {
+              "A": "because they are very small",
+              "B": "because they have no metabolism of their own and no cellular structure",
+              "C": "because they reproduce quickly",
+              "D": "because they cause diseases"
+            }
+          },
+          "q6": {
+            "title": "If the rough endoplasmic reticulum (RER) stops functioning in the cell, which process will be disrupted first?",
+            "answers": {
+              "A": "energy production",
+              "B": "fat synthesis",
+              "C": "protein synthesis (because ribosomes attach to RER and synthesize proteins)",
+              "D": "substance transport"
+            }
+          },
+          "q7": {
+            "title": "What does iron deficiency in the cell lead to?",
+            "answers": {
+              "A": "anemia (low blood count)",
+              "B": "bone fractures",
+              "C": "obesity",
+              "D": "skin diseases"
+            }
+          },
+          "q8": {
+            "title": "Why do legumes enrich the soil with nitrogen?",
+            "answers": {
+              "A": "they live in symbiosis with nitrogen-fixing bacteria that absorb nitrogen from the air",
+              "B": "they have large roots",
+              "C": "they grow quickly",
+              "D": "they require a lot of water"
+            }
+          },
+          "q9": {
+            "title": "Why are prokaryotes considered ancient organisms?",
+            "answers": {
+              "A": "because they are small",
+              "B": "because they appeared on Earth first",
+              "C": "because they cause diseases",
+              "D": "because they die quickly"
+            }
+          },
+          "q10": {
+            "title": "Why can bacteria reproduce quickly under various conditions?",
+            "answers": {
+              "A": "because they have a nucleus",
+              "B": "because they have simple structure and rapid division",
+              "C": "because they have many mitochondria",
+              "D": "because they have large vacuoles"
+            }
+          },
+          "q11": {
+            "title": "Why is communication between the nucleus and cytoplasm necessary?",
+            "answers": {
+              "A": "so the nucleus can receive nutrients from the cytoplasm",
+              "B": "so information can be transferred from the nucleus to the cytoplasm",
+              "C": "to maintain cell shape",
+              "D": "for movement"
+            }
+          },
+          "q12": {
+            "title": "Why are some amino acids called essential?",
+            "answers": {
+              "A": "they cannot be synthesized in the body and must be obtained ready-made from food",
+              "B": "they are very important",
+              "C": "there are many of them",
+              "D": "they break down quickly"
+            }
+          },
+          "q13": {
+            "title": "Why are there pores in the nuclear envelope?",
+            "answers": {
+              "A": "for water entry",
+              "B": "for substances to pass in both directions",
+              "C": "for light passage",
+              "D": "for gas exchange"
+            }
+          },
+          "q14": {
+            "title": "What happens if a plant cell is placed in distilled water?",
+            "answers": {
+              "A": "it bursts",
+              "B": "it swells, but the cell wall holds it",
+              "C": "it shrinks",
+              "D": "nothing happens"
+            }
+          },
+          "q15": {
+            "title": "If one DNA strand has A = 30%, what percentage of T will be in the other strand?",
+            "answers": {
+              "A": "30%",
+              "B": "20%",
+              "C": "40%",
+              "D": "cannot be determined"
+            }
+          },
+          "q16": {
+            "title": "Why do muscle cells have many mitochondria?",
+            "answers": {
+              "A": "because muscle cells are large",
+              "B": "because muscle cells require a lot of energy",
+              "C": "because muscle cells divide quickly",
+              "D": "because muscle cells have no chloroplasts"
+            }
+          },
+          "q17": {
+            "title": "If in DNA A = 20%, G = 30%, what percentages of C and T?",
+            "answers": {
+              "A": "C = 30%, T = 20%",
+              "B": "C = 20%, T = 30%",
+              "C": "C = 25%, T = 25%",
+              "D": "cannot be determined"
+            }
+          },
+          "q18": {
+            "title": "What happens if the nuclear envelope is destroyed?",
+            "answers": {
+              "A": "the cell starts dividing rapidly",
+              "B": "the nucleus mixes with the cytoplasm and loses its function",
+              "C": "the cell enlarges",
+              "D": "no changes occur"
+            }
+          }
+        }
+      }
     }
   }
 }

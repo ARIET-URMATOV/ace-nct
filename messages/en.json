@@ -1,13 +1,72 @@
 {
   "HomePage": {
-    "header":{
-      "homeTitle":"Home",
-      "testsTitle":"Tests",
-      "subjectsTitle":"Subjects"
+    "header": {
+      "homeTitle": "Home",
+      "subjectsTitle": "Subjects",
+      "reviewTitle": "Mistakes notebook"
     },
-    "buttons":{
-      "login":"Login in",
-      "signUp":"Sign Up"
+    "buttons": {
+      "login": "Log in",
+      "signUp": "Sign Up"
     }
+  },
+  "Task": {
+    "label": "Задача {n} из {total}",
+    "showHint": "Показать подсказку",
+    "nextHint": "Следующая подсказка",
+    "hint": "Подсказка {n}",
+    "notSure": "Не уверен",
+    "sure": "Уверен",
+    "correct": "Верно.",
+    "wrong": "Неверно.",
+    "counted": "Ответ засчитан как усвоенный.",
+    "again": "Ответ дан с подсказкой или наугад, поэтому задача вернётся на повторение завтра.",
+    "toNotebook": "Задача внесена в тетрадь ошибок и вернётся на повторение завтра.",
+    "essence": "Суть",
+    "focus": "Главный фокус",
+    "attention": "На что обратить внимание",
+    "solution": "Решение",
+    "theory": "Теория: {title}",
+    "next": "Следующая задача",
+    "finish": "Завершить",
+    "unreadable": "Не удалось прочитать ответ. Используйте цифры и знаки + − · / ^ √ π, например: 27/13, 4√13, 1 + 3π/2.",
+    "proofPrompt": "Решите задачу на бумаге, затем сравните своё решение с образцом.",
+    "showSolution": "Показать образец решения",
+    "solvedRight": "Решил верно",
+    "solvedWrong": "Есть ошибки",
+    "selfCheck": "Сравните своё решение с образцом и честно оцените результат.",
+    "figure": "Рисунок",
+    "columnA": "Колонка А",
+    "columnB": "Колонка Б",
+    "setPlaceholder": "Например: −2; 3",
+    "answer": "Ответ"
+  },
+  "Grade": {
+    "ladderTitle": "Ступени подготовки",
+    "foundation": "Основа",
+    "foundationRank": "База",
+    "foundationExams": "Школьная программа",
+    "foundationDescription": "Темы по порядку, от дробей до квадратных уравнений. Эта страница.",
+    "soon": "Скоро",
+    "open": "Открыть",
+    "current": "Вы здесь",
+    "tasks": "{count, plural, one {# задача} few {# задачи} many {# задач} other {# задачи}}",
+    "variants": "Новые варианты",
+    "bankOnly": "Задача из банка",
+    "start": "Начать",
+    "startVariants": "Решить 5 задач",
+    "startOne": "Решить задачу",
+    "aboutVariants": "Сначала задача из банка, затем варианты с другими числами и сюжетом: тот же алгоритм решения.",
+    "aboutBank": "Задача из банка. Варианты с другими числами появятся позже.",
+    "summary": "Итоги",
+    "result": "Верно {correct} из {total}",
+    "again": "Решить ещё",
+    "backToGrade": "К списку задач",
+    "subjects": "Предметы",
+    "column": "Тема",
+    "level": "Уровень",
+    "number": "№",
+    "masteredOf": "Освоено {done} из {total} типов задач",
+    "earned": "Ранг получен"
   }
 }

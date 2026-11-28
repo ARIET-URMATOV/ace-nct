@@ -1,65 +1,71 @@
 "use client"
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useTranslations } from 'next-intl';
+import { Moon, Sun } from 'lucide-react';
 import { useThemeContext } from "@/app/providers/ThemeProvider";
-import { Button } from "@heroui/button";
-import { Switch } from "@heroui/react";
 import logo from "@/../public/acenct-logo.svg"
-import { Moon } from 'lucide-react';
-import { Sun } from 'lucide-react';
+import { LanguageSwitch } from "./LanguageSwitch";
+
+const navLinks = [
+    { href: "/", key: "header.homeTitle" },
+    { href: "/subjects", key: "header.subjectsTitle" },
+    { href: "/review", key: "header.reviewTitle" },
+] as const;
 
 const Header = () => {
     const t = useTranslations('HomePage');
     const { handleToggle, dark } = useThemeContext()
+    const pathname = usePathname();
+
+    const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
     return (
-        <header className="py-4 px-2.5 bg-white dark:bg-dark dark:text-white">
-            <div className="max-w-[1280px] mx-auto flex items-center justify-between">
-                <div className="cursor-pointer">
-                    <Image loading="eager" src={logo} width={60} height={80} alt="Logo" />
-                    <p className="text-base font-medium">AceNCT</p>
-                </div>
+        <header className="bg-sheet border-t-[3px] border-t-pen border-b border-b-rule">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-4 md:gap-x-10">
+                <Link href="/" className="flex items-center gap-3 py-4 text-graphite">
+                    <Image loading="eager" src={logo} width={34} alt="" className="h-auto" />
+                    <span className="font-serif text-xl font-semibold">AceNCT</span>
+                    <span className="hidden md:block h-6 w-px bg-rule" aria-hidden="true" />
+                    <span className="hidden md:block text-sm text-pencil">Подготовка к экзаменам</span>
+                </Link>
 
-                <nav className="max-lg:hidden">
-                    <ul className="flex items-center gap-9">
-                        <li>
-                            <Link href={"#"} className="dark:text-white relative cursor-pointer text-[18px] font-medium text-black after:absolute after:left-0 
-                            after:-bottom-1 after:h-[2px] after:w-0 after:bg-green-vintage after:transition-all after:duration-300 hover:after:w-full">
-                                {t("header.homeTitle")}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href={"#"} className="dark:text-white relative cursor-pointer text-[18px] font-medium text-black after:absolute after:left-0 
-                            after:-bottom-1 after:h-[2px] after:w-0 after:bg-green-vintage after:transition-all after:duration-300 hover:after:w-full">
-                                {t("header.testsTitle")}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href={"#"} className="dark:text-white relative cursor-pointer text-[18px] font-medium text-black after:absolute after:left-0 
-                            after:-bottom-1 after:h-[2px] after:w-0 after:bg-green-vintage after:transition-all after:duration-300 hover:after:w-full">
-                                {t("header.subjectsTitle")}
-                            </Link>
-                        </li>
+                <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0" aria-label="Основная навигация">
+                    <ul className="flex items-center gap-7">
+                        {navLinks.map((link) => (
+                            <li key={link.href}>
+                                <Link
+                                    href={link.href}
+                                    aria-current={isActive(link.href) ? "page" : undefined}
+                                    className="block py-3 md:py-5 text-[15px] text-pencil border-b-2 border-transparent hover:text-graphite aria-[current=page]:text-graphite aria-[current=page]:border-pen"
+                                >
+                                    {t(link.key)}
+                                </Link>
+                            </li>
+                        ))}
                     </ul>
                 </nav>
-                <div className="flex gap-4 items-center">
-                    <Switch
-                        isSelected={dark}
-                        onValueChange={handleToggle}
-                        startContent={<Sun />}
-                        endContent={<Moon />}
-                        size="lg"
-                        color="default"
-                    />
-                    <p className="navitem">
+
+                <div className="ml-auto flex items-center gap-2 py-3">
+                    <LanguageSwitch />
+                    <button
+                        type="button"
+                        onClick={handleToggle}
+                        aria-label={dark ? "Светлая тема" : "Тёмная тема"}
+                        className="w-9 h-9 grid place-items-center text-pencil hover:text-graphite"
+                    >
+                        {dark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+                    </button>
+                    <button type="button" className="max-sm:hidden px-3 py-2 text-[15px] text-graphite hover:text-pen">
                         {t("buttons.login")}
-                    </p>
-                    <Button color="success"> {t("buttons.signUp")}</Button>
+                    </button>
+                    <button type="button" className="max-sm:hidden px-4 py-2 rounded-sm text-[15px] font-medium bg-pen text-on-pen hover:opacity-90">
+                        {t("buttons.signUp")}
+                    </button>
                 </div>
             </div>
         </header>
-
     );
 }
 

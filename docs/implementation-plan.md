@@ -1,0 +1,53 @@
+# Implementation plan
+
+Free, students-only platform that builds real subject skill. Exams (НЦТ, ОРТ, ОГЭ, later SAT)
+are filters over one shared skill bank, not separate products.
+
+## Decisions
+
+- **Questions are tagged by skill, never by exam.** An exam profile is a list of skills plus a format.
+- **Local-first for now.** Content lives in TypeScript files in the repo; progress lives in the
+  browser (`localStorage`). No accounts or database until the learning loop is proven. The progress
+  engine is pure functions, so moving storage to a server later only replaces the store.
+- **Content is localized** as `{ ru, ky? }`. Kyrgyz falls back to Russian until a native speaker
+  writes it.
+- **Mastery must be earned honestly**: a correct answer marked as a guess or solved with hints
+  counts less than a confident unaided one.
+
+## Slices
+
+1. [x] Content model (`src/entities/content`) and a seed math skill graph with explanations.
+2. [x] Progress engine (`src/entities/progress/model`): mastery, spaced-repetition reviews
+       (1 → 3 → 7 days), weak-prerequisite detection, question ordering. Unit tested.
+3. [x] Browser store for progress (`src/entities/progress/store`).
+4. [x] Practice session: step-by-step hints, "sure / guessing", explanation of every wrong option,
+       theory card. Route `/practice/[skillId]`.
+5. [x] Subjects list and skill map with mastery levels: `/subjects`, `/subjects/[subjectId]`.
+6. [x] Mistakes notebook (due reviews): `/review`.
+7. [x] Landing copy: general exam preparation instead of НЦТ only.
+8. [x] Course roadmap (React Flow, `@xyflow/react`) on `/subjects/[subjectId]`: topics as a
+       clickable dependency map with mastery bars, solved tasks by difficulty, practice calendar
+       and streaks (`src/features/roadmap`).
+9. [x] Entrance test per subject, `/diagnostic/[subjectId]` (no signup): two easiest questions per
+       topic, base topics first, dependants of a gap are skipped; "Не знаю" instead of guessing;
+       recommends a starting topic. Answers count toward mastery but never enter the mistakes notebook.
+10. [x] Daily plan on the course page: due reviews + one session on the next topic (first one not
+       mastered whose base is solid), ticked off automatically; optional exam date with days left and
+       topics per week needed. Not done yet: streak freeze.
+11. [~] Russian / Kyrgyz language switch: cookie-based switch in the header, task content and the
+       practice card are bilingual. Not done yet: the rest of the interface (menus, page texts).
+12. [x] Grades after "Основа": Shodan (1-Dan, olympiad / ОРТ), Nidan (2-Dan, ОГЭ / ЕГЭ), Sandan (3-Dan) later.
+       Rank names and numbering always stay in English.
+       Pages `/subjects/[subjectId]/grades/[gradeId]` and `/tasks/[taskTypeId]`.
+13. [x] ЦООМО bank: all 72 olympiad tasks from `tsoomo-olympiad.json` as Shodan tasks, with answer keys
+       (`data/tsoomoBank.ts`) and Kyrgyz drafts (`data/tsoomoKy*.ts`, need a native teacher's review).
+       Explanations in four parts: Суть / Главный фокус / На что обратить внимание / Решение.
+14. [x] A variant generator for every bank task (`generators/tsoomo/`): same algorithm, new names and
+       numbers, Russian and Kyrgyz; each checked on 300 seeds and against an independent solution.
+15. [x] Formulas with KaTeX; free answers evaluated as expressions (`4√13`, `1 + 3π/2`, `33 1/3`).
+16. [ ] Second subject (Russian language).
+17. [ ] Question reports and per-question answer statistics.
+18. [ ] Accounts + server storage (sync local progress on first sign-in).
+19. [ ] Sharing: progress cards, 1-on-1 duels, weekly leagues.
+20. [ ] Exam profiles and mock exams in the real format (НЦТ, ОРТ, ОГЭ); English for SAT.
+21. [ ] PWA / offline, Telegram bot reminders.

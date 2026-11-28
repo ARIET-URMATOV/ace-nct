@@ -1,57 +1,51 @@
-import Image from "next/image";
-import heroImg from "./assets/hero-image.png"
-import { Flame } from 'lucide-react';
-import { ContactButton } from "@/shared/cta-btn/ContactButton";
-import { Badge } from "@/shared/badge/Badge";
+import Link from "next/link";
+import { getQuestionCount, getSkillCount } from "@/entities/content";
+import { plural } from "@/shared/lib/plural";
+import { HeroDemo } from "./HeroDemo";
+
+const facts = [
+    { value: String(getSkillCount()), label: `${plural(getSkillCount(), ["тема", "темы", "тем"])} по математике, выстроенных по порядку` },
+    { value: String(getQuestionCount()), label: `${plural(getQuestionCount(), ["задача", "задачи", "задач"])} с разбором каждого варианта ответа` },
+    { value: "1, 3, 7", label: "дней — интервалы повторения ошибок" },
+    { value: "0 сом", label: "стоимость: без тарифов и рекламы" },
+];
 
 const Hero = () => {
     return (
-        <div className='pt-6 sm:pt-8 md:pt-10 overflow-hidden dark:bg-[#0A0A0F]'>
-            <div className='max-w-[1280px] mx-auto px-4 sm:px-6 md:px-8 flex flex-col lg:flex-row justify-between items-center gap-8 md:gap-10 lg:gap-12'>
-                <div className='flex flex-col gap-4 sm:gap-5 items-start w-full lg:w-1/2 text-center lg:text-left'>
-                    <Badge title="НЦТ 2026" icon={Flame} />
-                    <h1 className='max-sm:text-2xl max-md:text-3xl text-4xl font-jost font-medium 
-                                   text-[#0B666A] dark:text-[#4AB8A0] leading-[52px] max-sm:leading-8'>
-                        Подготовка к НЦТ для 9-11 классов с системой тестов и разборов
+        <section>
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-20 grid gap-12 lg:grid-cols-[1fr_minmax(0,500px)] lg:gap-20 lg:items-start">
+                <div className="max-w-2xl">
+                    <p className="text-pen font-medium">Бесплатная подготовка к НЦТ, ОРТ и ОГЭ</p>
+                    <h1 className="mt-4 font-serif text-[42px] leading-[1.08] sm:text-[60px] font-semibold tracking-[-0.015em] text-graphite">
+                        Понимание предмета — основа любого экзамена
                     </h1>
-                    <p className='text-sm sm:text-base md:text-[17px] text-gray-600 dark:text-gray-300 
-                                opacity-75 max-w-2xl mx-auto lg:mx-0'>
-                        Надоело искать ответы в Telegram? Начни системную подготовку
-                        с тестами и мгновенной проверкой.
+                    <p className="mt-6 text-lg leading-relaxed text-pencil max-w-xl">
+                        Темы изучаются последовательно, от базовых к сложным. Каждая ошибка разбирается
+                        и возвращается на повторение, пока материал не будет усвоен.
                     </p>
-                    <div className="w-full sm:w-auto flex justify-center lg:justify-start mt-2">
-                        <ContactButton
-                            href="/test"
-                            title="Пройти пробный тест"
-                            icon={Flame}
-                        />
+                    <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+                        <Link href="/subjects" className="px-6 py-3 rounded-sm text-[17px] font-medium bg-pen text-on-pen hover:opacity-90">
+                            Начать обучение
+                        </Link>
+                        <Link href="#method" className="text-[17px] text-graphite underline decoration-rule underline-offset-[6px] hover:decoration-pen">
+                            Как устроен курс
+                        </Link>
                     </div>
                 </div>
+                <HeroDemo />
+            </div>
 
-                <div className='w-full sm:w-3/4 md:w-2/3 lg:w-1/2 relative'>
-                    <div className="relative">
-                        <div className="absolute -top-4 -right-4 w-24 h-24 
-                                      bg-gradient-to-br from-[#0B666A]/20 to-[#35A29F]/20 
-                                      dark:from-[#1C352D]/30 dark:to-[#3D8D7A]/30
-                                      rounded-full blur-2xl -z-10">
+            <div className="border-t border-rule">
+                <dl className="max-w-[1200px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-px bg-rule">
+                    {facts.map((f) => (
+                        <div key={f.value} className="bg-sheet px-4 sm:px-6 py-7 flex flex-col-reverse justify-end">
+                            <dt className="mt-2 text-sm leading-snug text-pencil max-w-[220px]">{f.label}</dt>
+                            <dd className="font-serif text-4xl font-semibold text-graphite">{f.value}</dd>
                         </div>
-                        <Image
-                            src={heroImg}
-                            alt='Hero image'
-                            className="w-full h-auto drop-shadow-2xl
-                                     dark:brightness-90 dark:contrast-125"
-                            priority
-                        />
-                    </div>
-                </div>
+                    ))}
+                </dl>
             </div>
-
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-8 mt-8 sm:mt-10 md:mt-12">
-                <div className="h-px bg-gradient-to-r from-transparent 
-                              via-[#0B666A]/20 dark:via-[#3D8D7A]/30 to-transparent">
-                </div>
-            </div>
-        </div>
+        </section>
     );
 };
 

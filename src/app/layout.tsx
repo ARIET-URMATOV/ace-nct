@@ -1,40 +1,45 @@
 import type { Metadata } from "next";
-import { Jost, Arimo } from "next/font/google";
+import { Golos_Text, Source_Serif_4 } from "next/font/google";
 import { HeroUIProvider } from "@heroui/system";
 import "./styles/globals.css";
 import NextIntlProvider from "./providers/NextIntlProvider";
 import { ThemeProvider } from "./providers/ThemeProvider";
+import { getLocale } from "next-intl/server";
 
-const jost = Jost({
-  variable: "--font-jost",
+const golos = Golos_Text({
+  variable: "--font-golos",
   subsets: ["latin", "cyrillic"],
 });
 
-const arimo = Arimo({
-  variable: "--font-arimo",
-  subsets: ["latin", "cyrillic"]
-})
+// Headings and figure captions.
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin", "cyrillic"],
+});
 
 
 export const metadata: Metadata = {
-  title: "AceNCT — Подготовка к НЦТ",
-  description: "Практические тесты НЦТ, отслеживание прогресса и улучшение результатов вместе с AceNCT.",
+  metadataBase: new URL("https://acenct.com"),
+  title: "AceNCT — Подготовка к экзаменам",
+  description: "Бесплатная подготовка к НЦТ, ОРТ и ОГЭ: последовательное изучение тем, разбор каждой ошибки и интервальное повторение.",
   icons: {
     icon: "/acenct-logo.svg"
   },
   keywords: [
-    "НЦТ подготовка",
-    "тесты НЦТ",
-    "НЦТ Кыргызстан",
-    "подготовка к НЦТ онлайн"
+    "подготовка к экзаменам",
+    "подготовка к НЦТ",
+    "подготовка к ОРТ",
+    "подготовка к ОГЭ",
+    "тесты онлайн бесплатно",
+    "подготовка к экзаменам Кыргызстан"
   ],
   authors: [{ name: "Ariet" }],
   creator: "AceNCT",
 
   openGraph: {
-    title: "AceNCT — Подготовка к НЦТ с умом",
+    title: "AceNCT — Подготовка к экзаменам с умом",
     description:
-      "Проходите тесты НЦТ, отслеживайте прогресс и повышайте свои результаты.",
+      "Последовательное изучение тем, разбор каждой ошибки и интервальное повторение. Бесплатно.",
     url: "https://acenct.com",
     siteName: "AceNCT",
     images: [
@@ -51,22 +56,23 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "AceNCT — Подготовка к экзамену НЦТ",
+    title: "AceNCT — Подготовка к экзаменам",
     description:
-      "Практикуйтесь на тестах НЦТ и повышайте свои баллы вместе с AceNCT.",
+      "Знания по предметам, которые работают на любом экзамене: НЦТ, ОРТ, ОГЭ.",
     images: ["/og-acenct-image.png"],
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body
-        className={`${jost.variable} ${arimo.variable}  antialiased `}
+        className={`${golos.variable} ${sourceSerif.variable} antialiased`}
       >
         <HeroUIProvider>
           <NextIntlProvider>

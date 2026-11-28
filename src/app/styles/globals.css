@@ -3,38 +3,119 @@
 @source '../../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}';
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Academic system: white pages, slate ink, hairline rules.
+ * Green is the institutional accent, gold marks figures and numbering,
+ * red is only for incorrect answers, pale yellow only for hints.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --dark-color: #222831;
-  --green-vintage-color: #1C352D;
-  --blue-vintage-color: #3F9AAE;
-  --tie-vintage-color: #0B666A;
-  --black-vintage-color: #5F6769;
+  --paper: #F5F6F5;
+  --sheet: #FFFFFF;
+  --graphite: #1A1F1D;
+  --pencil: #555E5A;
+  --rule: #D8DDDA;
+  --pen: #0B5D3B;
+  --pen-soft: #E7F1EC;
+  --on-pen: #FFFFFF;
+  --gold: #86621A;
+  --gold-soft: #F6EFDD;
+  --redpen: #B42318;
+  --redpen-soft: #FBEDEB;
+  --marker: #FFF3BF;
+  --band: #0B3D2A;
+  --on-band: #F2F5F3;
 }
 
+.dark {
+  --paper: #121618;
+  --sheet: #191E21;
+  --graphite: #E7EAE8;
+  --pencil: #A2ABA7;
+  --rule: #2D3438;
+  --pen: #62C495;
+  --pen-soft: #18302A;
+  --on-pen: #0D1A14;
+  --gold: #D6B55E;
+  --gold-soft: #2C2716;
+  --redpen: #F2796B;
+  --redpen-soft: #351F1E;
+  --marker: rgba(240, 214, 105, 0.22);
+  --band: #0E2A1F;
+  --on-band: #E7EAE8;
+}
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-green-vintage: var(--green-vintage-color);
-  --color-blue-vintage: var(--blue-vintage-color);
-  --color-tie-vintage: var(--tie-vintage-color);
-  --color-blacks-vintage: var(--black-vintage-color);
-  --color-dark: var(--dark-color);
-  --font-jost: var(--font-jost);
-  --font-arimo: var(--font-arimo);
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-graphite: var(--graphite);
+  --color-pencil: var(--pencil);
+  --color-rule: var(--rule);
+  --color-pen: var(--pen);
+  --color-pen-soft: var(--pen-soft);
+  --color-on-pen: var(--on-pen);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-redpen: var(--redpen);
+  --color-redpen-soft: var(--redpen-soft);
+  --color-marker: var(--marker);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --font-sans: var(--font-golos), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
 }
 
-/* 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-} */
-
 body {
-  color: var(--foreground);
-  font-family: var(--font-arimo), Helvetica, sans-serif;
+  background: var(--sheet);
+  color: var(--graphite);
+  font-family: var(--font-golos), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* Pale highlight behind hint text. */
+.marker {
+  background: var(--marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.2em;
+}
+
+/* React Flow controls and attribution, matched to the theme. */
+.react-flow__controls {
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.react-flow__controls-button {
+  width: 30px;
+  height: 30px;
+  background: var(--sheet);
+  color: var(--graphite);
+  border-bottom: 1px solid var(--rule);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: 0;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--paper);
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+  max-width: 12px;
+  max-height: 12px;
+}
+
+.react-flow .react-flow__attribution {
+  background: transparent;
+  font-size: 10px;
+}
+
+.react-flow .react-flow__attribution a {
+  color: var(--pencil);
 }

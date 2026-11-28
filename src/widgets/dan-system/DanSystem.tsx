@@ -1,11 +1,8 @@
-import { getLocale } from "next-intl/server";
-import { getGrades, getTaskTypes, localize, type GradeId, type Localized } from "@/entities/content";
+import { getGrades, getTaskTypes, type GradeId, type Localized } from "@/entities/content";
 import { categories } from "@/entities/content/data/categories";
-import { toLocale } from "@/i18n/locale";
 import { plural } from "@/shared/lib/plural";
+import { getLocalize, L } from "@/shared/lib/text";
 import { Section } from "@/shared/ui/Section";
-
-const L = (ru: string, ky: string): Localized => ({ ru, ky });
 
 /** What each rank is about, beyond the task list that is counted from the content. */
 const rankDetails: Record<GradeId, { what: Localized; learn?: Localized[]; ready: Localized[]; status?: Localized }> = {
@@ -78,8 +75,8 @@ const text = {
 
 /** Landing section: the three ranks, what each teaches and which exams it prepares for. */
 const DanSystem = async () => {
-    const locale = toLocale(await getLocale());
-    const l = (t: Localized) => localize(t, locale);
+    const l = await getLocalize();
+    const locale = l.locale;
 
     return (
         <Section id="ranks" title={l(text.title)} lead={l(text.lead)} tinted>

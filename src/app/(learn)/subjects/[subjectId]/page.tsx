@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSubject, getSubjects, localize } from "@/entities/content";
+import { getSubject, getSubjects } from "@/entities/content";
+import { getLocalize, L } from "@/shared/lib/text";
 import { SkillMap } from "@/features/skill-map/SkillMap";
 import { Roadmap } from "@/features/roadmap/Roadmap";
 import { ProgressPanel } from "@/features/roadmap/ProgressPanel";
@@ -13,18 +14,21 @@ export const generateStaticParams = () => getSubjects().map((s) => ({ subjectId:
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
     const subject = getSubject((await params).subjectId);
-    return { title: subject ? `${localize(subject.title)} — AceNCT` : "AceNCT" };
+    const l = await getLocalize();
+    return { title: subject ? `${l(subject.title)} — AceNCT` : "AceNCT" };
 };
 
 export default async function SubjectPage({ params }: Props) {
     const subject = getSubject((await params).subjectId);
     if (!subject) notFound();
+    const l = await getLocalize();
+    const t = (ru: string, ky: string) => l(L(ru, ky));
 
     return (
         <>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-graphite">{localize(subject.title)}</h1>
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-graphite">{l(subject.title)}</h1>
             <p className="mt-3 mb-10 text-lg leading-relaxed text-pencil max-w-2xl">
-                Карта показывает, на какие темы опирается каждая следующая. Нажмите на тему, чтобы перейти к занятию.
+                {t("Карта показывает, на какие темы опирается каждая следующая. Нажмите на тему, чтобы перейти к занятию.", "Карта ар бир кийинки тема кайсы темаларга таянарын көрсөтөт. Сабакка өтүү үчүн теманы басыңыз.")}
             </p>
 
             <GradeLadder subjectId={subject.id} />
@@ -34,13 +38,13 @@ export default async function SubjectPage({ params }: Props) {
                 <figure>
                     <Roadmap subjectId={subject.id} />
                     <figcaption className="mt-3 text-sm text-pencil">
-                        <span className="font-semibold text-gold">Рис. 1.</span> Карта курса. Полоса под названием темы показывает уровень освоения.
+                        <span className="font-semibold text-gold">{t("Рис. 1.", "1-сүрөт.")}</span> {t("Карта курса. Полоса под названием темы показывает уровень освоения.", "Курстун картасы. Теманын аталышынын астындагы тилке өздөштүрүү деңгээлин көрсөтөт.")}
                     </figcaption>
                 </figure>
                 <ProgressPanel subjectId={subject.id} />
             </div>
 
-            <h2 className="mt-16 mb-6 font-serif text-2xl font-semibold text-graphite">Список тем</h2>
+            <h2 className="mt-16 mb-6 font-serif text-2xl font-semibold text-graphite">{t("Список тем", "Темалардын тизмеси")}</h2>
             <SkillMap subjectId={subject.id} />
         </>
     );

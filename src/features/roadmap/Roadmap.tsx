@@ -13,7 +13,10 @@ import {
     type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/base.css";
-import { getSkillDepth, getSkillsForSubject, localize } from "@/entities/content";
+import { getSkillDepth, getSkillsForSubject } from "@/entities/content";
+import { masteryLabels } from "@/entities/progress/ui/MasteryBadge";
+import { useLocalize } from "@/shared/hooks/useLocalize";
+import { L } from "@/shared/lib/bilingual";
 import { getSkillMastery, type MasteryLevel } from "@/entities/progress";
 import { useProgress } from "@/entities/progress/store/progressStore";
 
@@ -22,14 +25,7 @@ const NODE_H = 64;
 const GAP_X = 36;
 const ROW_H = 120;
 
-const levelLabel: Record<MasteryLevel, string> = {
-    "not-started": "Не начато",
-    learning: "Изучаю",
-    solid: "Уверенно",
-    mastered: "Освоено",
-};
-
-type TopicNode = Node<{ title: string; score: number; level: MasteryLevel }, "topic">;
+type TopicNode = Node<{ title: string; score: number; level: MasteryLevel; levelName: string }, "topic">;
 
 /** One topic on the roadmap: title, mastery bar, level. */
 const TopicCard = ({ data }: NodeProps<TopicNode>) => (
@@ -44,7 +40,7 @@ const TopicCard = ({ data }: NodeProps<TopicNode>) => (
             <span className="flex-1 h-1 bg-rule overflow-hidden">
                 <span className="block h-full bg-pen" style={{ width: `${Math.round(data.score * 100)}%` }} />
             </span>
-            <span className="text-[11px] text-pencil whitespace-nowrap">{levelLabel[data.level]}</span>
+            <span className="text-[11px] text-pencil whitespace-nowrap">{data.levelName}</span>
         </span>
         <Handle type="source" position={Position.Bottom} className="!opacity-0 !pointer-events-none" />
     </div>
@@ -55,6 +51,7 @@ const nodeTypes = { topic: TopicCard };
 /** The course as an interactive top-down map: base topics on top, each topic below the ones it rests on. */
 export const Roadmap = ({ subjectId }: { subjectId: string }) => {
     const progress = useProgress();
+    const l = useLocalize();
     const router = useRouter();
 
     const { nodes, edges } = useMemo(() => {
@@ -73,7 +70,7 @@ export const Roadmap = ({ subjectId }: { subjectId: string }) => {
                     id,
                     type: "topic",
                     position: { x: offset + i * (NODE_W + GAP_X), y: depth * ROW_H },
-                    data: { title: localize(skill.title), score: mastery.score, level: mastery.level },
+                    data: { title: l(skill.title), score: mastery.score, level: mastery.level, levelName: l(masteryLabels[mastery.level]) },
                     width: NODE_W,
                     height: NODE_H,
                 });
@@ -94,7 +91,7 @@ export const Roadmap = ({ subjectId }: { subjectId: string }) => {
         );
 
         return { nodes, edges };
-    }, [subjectId, progress.attempts]);
+    }, [subjectId, progress.attempts, l]);
 
     return (
         <div className="h-[460px] sm:h-[520px] border border-rule bg-sheet">
@@ -112,7 +109,7 @@ export const Roadmap = ({ subjectId }: { subjectId: string }) => {
                 maxZoom={1.5}
                 fitView
                 fitViewOptions={{ padding: 0.15, minZoom: 0.8 }}
-                aria-label="Карта курса"
+                aria-label={l(L("Карта курса", "Курстун картасы"))}
             >
                 <Background variant={BackgroundVariant.Dots} gap={20} size={1.5} color="var(--rule)" />
                 <Controls showInteractive={false} position="bottom-right" />

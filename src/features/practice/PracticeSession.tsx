@@ -4,6 +4,9 @@ import type { Question } from "@/entities/content";
 import { attemptWeight } from "@/entities/progress";
 import { saveAttempt } from "@/entities/progress/store/progressStore";
 import { QuestionCard, type AnswerResult } from "./QuestionCard";
+import { useLocalize } from "@/shared/hooks/useLocalize";
+import { L } from "@/shared/lib/bilingual";
+
 
 export interface SessionSummary {
     total: number;
@@ -18,6 +21,7 @@ interface IPracticeSessionProps {
 }
 
 export const PracticeSession = ({ questions, onFinish }: IPracticeSessionProps) => {
+    const l = useLocalize();
     const [index, setIndex] = useState(0);
     const [results, setResults] = useState<AnswerResult[]>([]);
     const question = questions[index];
@@ -52,7 +56,7 @@ export const PracticeSession = ({ questions, onFinish }: IPracticeSessionProps) 
             <QuestionCard
                 key={question.id}
                 question={question}
-                label={`Задача ${index + 1} из ${questions.length}`}
+                label={l(L(`Задача ${index + 1} из ${questions.length}`, `${questions.length} маселенин ${index + 1}-си`))}
                 onAnswer={handleAnswer}
                 onNext={handleNext}
                 isLast={index + 1 === questions.length}

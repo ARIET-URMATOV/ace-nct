@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getLocalize, L } from '@/shared/lib/text';
 
 // TODO: replace with the real accounts before launch.
 const socialLinks = [
@@ -10,7 +11,9 @@ const socialLinks = [
 
 const linkClass = 'text-on-band/75 hover:text-on-band underline-offset-4 hover:underline';
 
-const Footer = () => {
+const Footer = async () => {
+    const l = await getLocalize();
+    const t = (ru: string, ky: string) => l(L(ru, ky));
     const currentYear = new Date().getFullYear();
 
     return (
@@ -19,21 +22,21 @@ const Footer = () => {
                 <div className='max-w-sm'>
                     <p className='font-serif text-2xl font-semibold'>AceNCT</p>
                     <p className='mt-3 leading-relaxed text-on-band/75'>
-                        Бесплатная подготовка к НЦТ, ОРТ и ОГЭ: последовательное изучение тем, разбор ошибок и повторение.
+                        {t("Бесплатная подготовка к НЦТ, ОРТ и ОГЭ: последовательное изучение тем, разбор ошибок и повторение.", "НЦТ, ЖРТ жана ОГЭге акысыз даярдык: темаларды ырааты менен үйрөнүү, каталарды талдоо жана кайталоо.")}
                     </p>
                 </div>
 
-                <nav aria-label='Разделы'>
-                    <p className='font-semibold'>Разделы</p>
+                <nav aria-label={t('Разделы', 'Бөлүмдөр')}>
+                    <p className='font-semibold'>{t('Разделы', 'Бөлүмдөр')}</p>
                     <ul className='mt-3 space-y-2'>
-                        <li><Link href="/" className={linkClass}>Главная</Link></li>
-                        <li><Link href="/subjects" className={linkClass}>Предметы</Link></li>
-                        <li><Link href="/review" className={linkClass}>Тетрадь ошибок</Link></li>
+                        <li><Link href="/" className={linkClass}>{t("Главная", "Башкы бет")}</Link></li>
+                        <li><Link href="/subjects" className={linkClass}>{t("Предметы", "Предметтер")}</Link></li>
+                        <li><Link href="/review" className={linkClass}>{t("Тетрадь ошибок", "Каталар дептери")}</Link></li>
                     </ul>
                 </nav>
 
                 <div>
-                    <p className='font-semibold'>Контакты</p>
+                    <p className='font-semibold'>{t('Контакты', 'Байланыш')}</p>
                     <ul className='mt-3 space-y-2'>
                         <li><a href="mailto:support@acenct.kg" className={linkClass}>support@acenct.kg</a></li>
                         <li><a href="tel:+996508100165" className={linkClass}>+996 508 100 165</a></li>
@@ -41,7 +44,7 @@ const Footer = () => {
                 </div>
 
                 <div>
-                    <p className='font-semibold'>Соцсети</p>
+                    <p className='font-semibold'>{t('Соцсети', 'Социалдык тармактар')}</p>
                     <ul className='mt-3 space-y-2'>
                         {socialLinks.map((social) => (
                             <li key={social.name}>

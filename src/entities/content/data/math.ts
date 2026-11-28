@@ -1,6 +1,8 @@
 import type { ChoiceQuestion, Localized, Skill, Subject } from "../model/types";
+import { mathKy } from "./mathKy";
 
-const t = (ru: string): Localized => ({ ru });
+/** Russian text with its Kyrgyz version from mathKy.ts, when there is one. */
+const t = (ru: string): Localized => (ru in mathKy ? { ru, ky: mathKy[ru] } : { ru });
 
 export const mathSubject: Subject = {
     id: "math",

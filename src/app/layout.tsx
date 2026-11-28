@@ -18,7 +18,17 @@ const sourceSerif = Source_Serif_4({
 });
 
 
-export const metadata: Metadata = {
+const ky = {
+  title: "AceNCT — Экзамендерге даярдык",
+  description: "НЦТ, ЖРТ жана ОГЭге акысыз даярдык: темаларды ырааты менен үйрөнүү, ар бир катаны талдоо жана аралыктуу кайталоо.",
+};
+
+export const generateMetadata = async (): Promise<Metadata> =>
+  (await getLocale()) === "ky"
+    ? { ...metadata, title: ky.title, description: ky.description, openGraph: { ...metadata.openGraph, title: ky.title, description: ky.description, locale: "ky_KG" } }
+    : metadata;
+
+const metadata: Metadata = {
   metadataBase: new URL("https://acenct.com"),
   title: "AceNCT — Подготовка к экзаменам",
   description: "Бесплатная подготовка к НЦТ, ОРТ и ОГЭ: последовательное изучение тем, разбор каждой ошибки и интервальное повторение.",
@@ -31,7 +41,9 @@ export const metadata: Metadata = {
     "подготовка к ОРТ",
     "подготовка к ОГЭ",
     "тесты онлайн бесплатно",
-    "подготовка к экзаменам Кыргызстан"
+    "подготовка к экзаменам Кыргызстан",
+    "ЖРТга даярдык",
+    "экзамендерге даярдык"
   ],
   authors: [{ name: "Ariet" }],
   creator: "AceNCT",

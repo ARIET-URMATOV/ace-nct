@@ -1,59 +1,82 @@
 import type { ReactNode } from "react";
+import { getLocalize, L } from "@/shared/lib/text";
 import { Section } from "@/shared/ui/Section";
 
-const questions: { q: string; a: ReactNode }[] = [
+const mail = <a href="mailto:support@acenct.kg" className="text-pen underline underline-offset-4">support@acenct.kg</a>;
+
+const questions = [
     {
-        q: "Обучение действительно бесплатное?",
-        a: "Да. Без пробного периода, платных тарифов и рекламы.",
+        q: L("Обучение действительно бесплатное?", "Окуу чын эле акысызбы?"),
+        a: L("Да. Без пробного периода, платных тарифов и рекламы.", "Ооба. Сыноо мөөнөтү, акылуу тарифтер жана жарнама жок."),
     },
     {
-        q: "Нужна ли регистрация?",
-        a: "Нет, решать задачи можно сразу. Сейчас прогресс сохраняется в браузере на этом устройстве. Учётные записи для работы с нескольких устройств появятся позже.",
+        q: L("Нужна ли регистрация?", "Катталуу керекпи?"),
+        a: L(
+            "Нет, решать задачи можно сразу. Сейчас прогресс сохраняется в браузере на этом устройстве. Учётные записи для работы с нескольких устройств появятся позже.",
+            "Жок, маселелерди дароо чыгара берсеңиз болот. Азыр прогресс ушул түзмөктөгү браузерде сакталат. Бир нече түзмөктөн иштөө үчүн аккаунттар кийинчерээк кошулат.",
+        ),
     },
     {
-        q: "Для каких классов предназначен курс?",
-        a: "Для 9–11 классов и всех, кто готовится к поступлению. Темы начинаются с базовых, поэтому начать можно с любого уровня.",
+        q: L("Для каких классов предназначен курс?", "Курс кайсы класстар үчүн?"),
+        a: L(
+            "Для 9–11 классов и всех, кто готовится к поступлению. Темы начинаются с базовых, поэтому начать можно с любого уровня.",
+            "9–11-класстар жана окууга тапшырууга даярданып жаткандардын баары үчүн. Темалар базалыктан башталат, ошондуктан каалаган деңгээлден баштасаңыз болот.",
+        ),
     },
     {
-        q: "Чем курс отличается от Telegram-каналов с ответами?",
-        a: "Канал показывает ответ. Курс объясняет, почему ответ именно такой и в чём ошибка в вашем решении, а ошибочные задачи возвращаются на повторение, пока материал не будет усвоен.",
+        q: L("Чем курс отличается от Telegram-каналов с ответами?", "Курс жооптору бар Telegram-каналдардан эмнеси менен айырмаланат?"),
+        a: L(
+            "Канал показывает ответ. Курс объясняет, почему ответ именно такой и в чём ошибка в вашем решении, а ошибочные задачи возвращаются на повторение, пока материал не будет усвоен.",
+            "Канал жоопту көрсөтөт. Курс жооп эмне үчүн так ушундай экенин жана чыгарылышыңыздагы ката эмнеде экенин түшүндүрөт, ал эми катасы бар маселелер материал өздөштүрүлгөнгө чейин кайталоого кайтат.",
+        ),
     },
     {
-        q: "Какие предметы доступны?",
-        a: "Сейчас доступна математика. Готовятся русский и кыргызский языки, физика, химия и другие предметы.",
+        q: L("Какие предметы доступны?", "Кайсы предметтер бар?"),
+        a: L(
+            "Сейчас доступна математика. Готовятся русский и кыргызский языки, физика, химия и другие предметы.",
+            "Азыр математика бар. Орус жана кыргыз тилдери, физика, химия жана башка предметтер даярдалууда.",
+        ),
     },
     {
-        q: "На каком языке ведётся обучение?",
-        a: "На русском. Версия на кыргызском языке готовится.",
-    },
-    {
-        q: "Как сообщить об ошибке в задаче?",
-        a: (
-            <>
-                Напишите на <a href="mailto:support@acenct.kg" className="text-pen underline underline-offset-4">support@acenct.kg</a> и
-                укажите задачу и суть ошибки.
-            </>
+        q: L("На каком языке ведётся обучение?", "Окуу кайсы тилде жүрөт?"),
+        a: L(
+            "На русском и кыргызском. Язык переключается в шапке сайта. Кыргызская версия проходит проверку преподавателем.",
+            "Орус жана кыргыз тилдеринде. Тил сайттын башындагы которгуч менен алмаштырылат. Кыргызча версияны мугалим текшерип жатат.",
         ),
     },
 ];
 
-const Faq = () => (
-    <Section title="Вопросы и ответы" tinted>
-        <div className="border-t-2 border-graphite divide-y divide-rule border-b border-b-rule">
-            {questions.map(({ q, a }) => (
-                <details key={q} className="group">
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 font-semibold text-graphite hover:text-pen [&::-webkit-details-marker]:hidden">
-                        {q}
-                        <span className="relative mt-1.5 w-3.5 h-3.5 shrink-0" aria-hidden="true">
-                            <span className="absolute left-0 right-0 top-1/2 h-0.5 -mt-px bg-current" />
-                            <span className="absolute top-0 bottom-0 left-1/2 w-0.5 -ml-px bg-current group-open:hidden" />
-                        </span>
-                    </summary>
-                    <p className="pb-5 -mt-1 leading-relaxed text-pencil max-w-2xl">{a}</p>
-                </details>
-            ))}
-        </div>
-    </Section>
-);
+const Faq = async () => {
+    const l = await getLocalize();
+    const ky = l.locale === "ky";
+    const items: { q: string; a: ReactNode }[] = [
+        ...questions.map(({ q, a }) => ({ q: l(q), a: l(a) })),
+        {
+            q: l(L("Как сообщить об ошибке в задаче?", "Маселедеги ката тууралуу кантип кабарлоого болот?")),
+            a: ky
+                ? <>{mail} дарегине жазып, маселени жана катанын маңызын көрсөтүңүз.</>
+                : <>Напишите на {mail} и укажите задачу и суть ошибки.</>,
+        },
+    ];
+
+    return (
+        <Section title={l(L("Вопросы и ответы", "Суроолор жана жооптор"))} tinted>
+            <div className="border-t-2 border-graphite divide-y divide-rule border-b border-b-rule">
+                {items.map(({ q, a }) => (
+                    <details key={q} className="group">
+                        <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 font-semibold text-graphite hover:text-pen [&::-webkit-details-marker]:hidden">
+                            {q}
+                            <span className="relative mt-1.5 w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                                <span className="absolute left-0 right-0 top-1/2 h-0.5 -mt-px bg-current" />
+                                <span className="absolute top-0 bottom-0 left-1/2 w-0.5 -ml-px bg-current group-open:hidden" />
+                            </span>
+                        </summary>
+                        <p className="pb-5 -mt-1 leading-relaxed text-pencil max-w-2xl">{a}</p>
+                    </details>
+                ))}
+            </div>
+        </Section>
+    );
+};
 
 export default Faq;

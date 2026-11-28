@@ -49,7 +49,7 @@ export const TaskPractice = ({ taskTypeId }: { taskTypeId: string }) => {
     return (
         <>
             <div className="mb-8">
-                <nav aria-label="Путь" className="text-sm text-pencil">
+                <nav aria-label={l({ ru: "Путь", ky: "Жол" })} className="text-sm text-pencil">
                     <Link href="/subjects" className="hover:text-graphite">{t("subjects")}</Link>
                     <span className="mx-2">/</span>
                     <Link href={`/subjects/${type.subjectId}`} className="hover:text-graphite">{l(subject.title)}</Link>

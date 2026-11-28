@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Moon, Sun } from 'lucide-react';
 import { useThemeContext } from "@/app/providers/ThemeProvider";
 import logo from "@/../public/acenct-logo.svg"
+import { useLocalize } from "@/shared/hooks/useLocalize";
+import { L } from "@/shared/lib/bilingual";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 const navLinks = [
@@ -18,6 +20,7 @@ const Header = () => {
     const t = useTranslations('HomePage');
     const { handleToggle, dark } = useThemeContext()
     const pathname = usePathname();
+    const l = useLocalize();
 
     const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -28,10 +31,10 @@ const Header = () => {
                     <Image loading="eager" src={logo} width={34} alt="" className="h-auto" />
                     <span className="font-serif text-xl font-semibold">AceNCT</span>
                     <span className="hidden md:block h-6 w-px bg-rule" aria-hidden="true" />
-                    <span className="hidden md:block text-sm text-pencil">Подготовка к экзаменам</span>
+                    <span className="hidden md:block text-sm text-pencil">{l(L("Подготовка к экзаменам", "Экзамендерге даярдык"))}</span>
                 </Link>
 
-                <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0" aria-label="Основная навигация">
+                <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0" aria-label={l(L("Основная навигация", "Негизги навигация"))}>
                     <ul className="flex items-center gap-7">
                         {navLinks.map((link) => (
                             <li key={link.href}>
@@ -52,7 +55,7 @@ const Header = () => {
                     <button
                         type="button"
                         onClick={handleToggle}
-                        aria-label={dark ? "Светлая тема" : "Тёмная тема"}
+                        aria-label={dark ? l(L("Светлая тема", "Жарык тема")) : l(L("Тёмная тема", "Караңгы тема"))}
                         className="w-9 h-9 grid place-items-center text-pencil hover:text-graphite"
                     >
                         {dark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}

@@ -1,13 +1,13 @@
 {
   "HomePage": {
     "header": {
-      "homeTitle": "Башкы баракча",
-      "subjectsTitle": "Сабактар",
+      "homeTitle": "Башкы бет",
+      "subjectsTitle": "Предметтер",
       "reviewTitle": "Каталар дептери"
     },
     "buttons": {
-      "login": "Кируу",
-      "signUp": "Регистрациядан отуу"
+      "login": "Кирүү",
+      "signUp": "Катталуу"
     }
   },
   "Task": {

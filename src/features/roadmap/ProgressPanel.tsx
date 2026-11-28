@@ -6,23 +6,34 @@ import { dayKey, getPracticeDays, getSolvedByDifficulty, getStreaks } from "@/en
 import { useProgress } from "@/entities/progress/store/progressStore";
 import { useNow } from "@/shared/hooks/useNow";
 import { plural } from "@/shared/lib/plural";
+import { useLocalize } from "@/shared/hooks/useLocalize";
+import { L } from "@/shared/lib/bilingual";
 import { DailyPlan } from "./DailyPlan";
 
-const difficultyNames: Record<number, string> = { 1: "Базовый уровень", 2: "Средний уровень", 3: "Сложный уровень" };
-const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-const monthFormat = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" });
+const difficultyNames = {
+    1: L("Базовый уровень", "Базалык деңгээл"),
+    2: L("Средний уровень", "Орто деңгээл"),
+    3: L("Сложный уровень", "Татаал деңгээл"),
+} as const;
+const weekdays = { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], ky: ["Дш", "Шш", "Шр", "Бш", "Жм", "Иш", "Жк"] };
+// The Kyrgyz long format reads "2026-ж., ноябрь"; the calendar heading wants "ноябрь 2026" in both languages.
+const monthFormats = {
+    ru: new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }),
+    ky: { format: (d: Date) => `${new Intl.DateTimeFormat("ky-KG", { month: "long" }).format(d)} ${d.getFullYear()}` },
+};
 
-const days = (n: number) => `${n} ${plural(n, ["день", "дня", "дней"])}`;
+const days = (n: number) => L(`${n} ${plural(n, ["день", "дня", "дней"])}`, `${n} күн`);
 
 const Solved = ({ subjectId }: { subjectId: string }) => {
     const progress = useProgress();
     const questions = getSkillsForSubject(subjectId).flatMap((s) => getQuestionsForSkill(s.id));
     const byDifficulty = getSolvedByDifficulty(progress.attempts, questions);
+    const l = useLocalize();
     const solved = Object.values(byDifficulty).reduce((n, d) => n + d.solved, 0);
 
     return (
         <section className="border border-rule bg-sheet" aria-labelledby="solved-title">
-            <h2 id="solved-title" className="border-b border-rule px-5 py-3 text-sm font-semibold text-graphite">Решено задач</h2>
+            <h2 id="solved-title" className="border-b border-rule px-5 py-3 text-sm font-semibold text-graphite">{l(L("Решено задач", "Чыгарылган маселелер"))}</h2>
             <div className="px-5 py-5">
                 <p className="font-serif text-4xl font-semibold text-graphite">
                     {solved}<span className="text-xl text-pencil font-normal"> / {questions.length}</span>
@@ -31,7 +42,7 @@ const Solved = ({ subjectId }: { subjectId: string }) => {
                     {Object.entries(byDifficulty).map(([level, { solved, total }]) => (
                         <div key={level}>
                             <div className="flex justify-between text-sm">
-                                <dt className="text-pencil">{difficultyNames[Number(level)]}</dt>
+                                <dt className="text-pencil">{l(difficultyNames[Number(level) as 1 | 2 | 3])}</dt>
                                 <dd className="text-graphite tabular-nums">{solved} / {total}</dd>
                             </div>
                             <div className="mt-1.5 h-1 bg-rule" aria-hidden="true">
@@ -50,6 +61,8 @@ const Calendar = () => {
     const progress = useProgress();
     const now = useNow();
     const [monthOffset, setMonthOffset] = useState(0);
+    const l = useLocalize();
+    const locale = l(L("ru", "ky")) as "ru" | "ky";
 
     if (!now) return <section className="border border-rule bg-sheet h-[420px]" aria-hidden="true" />;
 
@@ -64,15 +77,15 @@ const Calendar = () => {
     return (
         <section className="border border-rule bg-sheet" aria-labelledby="calendar-title">
             <div className="flex items-center justify-between border-b border-rule px-2 py-1.5">
-                <button type="button" onClick={() => setMonthOffset((m) => m - 1)} aria-label="Предыдущий месяц" className="w-9 h-9 grid place-items-center text-pencil hover:text-graphite">
+                <button type="button" onClick={() => setMonthOffset((m) => m - 1)} aria-label={l(L("Предыдущий месяц", "Мурунку ай"))} className="w-9 h-9 grid place-items-center text-pencil hover:text-graphite">
                     <ChevronLeft className="w-4 h-4" />
                 </button>
-                <h2 id="calendar-title" className="text-sm font-semibold text-graphite capitalize">{monthFormat.format(first)}</h2>
+                <h2 id="calendar-title" className="text-sm font-semibold text-graphite capitalize">{monthFormats[locale].format(first)}</h2>
                 <button
                     type="button"
                     onClick={() => setMonthOffset((m) => m + 1)}
                     disabled={monthOffset >= 0}
-                    aria-label="Следующий месяц"
+                    aria-label={l(L("Следующий месяц", "Кийинки ай"))}
                     className="w-9 h-9 grid place-items-center text-pencil hover:text-graphite disabled:opacity-30"
                 >
                     <ChevronRight className="w-4 h-4" />
@@ -81,7 +94,7 @@ const Calendar = () => {
 
             <div className="px-4 py-4">
                 <div className="grid grid-cols-7 gap-1 text-center text-xs text-pencil" aria-hidden="true">
-                    {weekdays.map((d) => <span key={d} className="py-1">{d}</span>)}
+                    {weekdays[locale].map((d) => <span key={d} className="py-1">{d}</span>)}
                 </div>
                 <ol className="grid grid-cols-7 gap-1 text-center text-sm">
                     {Array.from({ length: leading }, (_, i) => <li key={`e${i}`} aria-hidden="true" />)}
@@ -97,7 +110,7 @@ const Calendar = () => {
                                     done ? "bg-pen text-on-pen font-semibold" : "text-graphite"
                                 } ${isToday ? "outline outline-2 -outline-offset-2 outline-graphite" : ""}`}
                             >
-                                <span className="sr-only">{done ? "Занимались: " : ""}</span>
+                                <span className="sr-only">{done ? l(L("Занимались: ", "Машыктыңыз: ")) : ""}</span>
                                 {i + 1}
                             </li>
                         );
@@ -107,16 +120,16 @@ const Calendar = () => {
 
             <dl className="grid grid-cols-2 border-t border-rule">
                 <div className="px-4 py-3 border-r border-rule">
-                    <dt className="text-xs text-pencil">Текущая серия</dt>
-                    <dd className="mt-1 font-semibold text-graphite">{days(streaks.current)}</dd>
+                    <dt className="text-xs text-pencil">{l(L("Текущая серия", "Учурдагы катар"))}</dt>
+                    <dd className="mt-1 font-semibold text-graphite">{l(days(streaks.current))}</dd>
                 </div>
                 <div className="px-4 py-3">
-                    <dt className="text-xs text-pencil">Лучшая серия</dt>
-                    <dd className="mt-1 font-semibold text-graphite">{days(streaks.best)}</dd>
+                    <dt className="text-xs text-pencil">{l(L("Лучшая серия", "Эң мыкты катар"))}</dt>
+                    <dd className="mt-1 font-semibold text-graphite">{l(days(streaks.best))}</dd>
                 </div>
             </dl>
             <p className="border-t border-rule px-4 py-3 text-xs leading-relaxed text-pencil">
-                Решайте хотя бы одну задачу в день, чтобы серия не прерывалась.
+                {l(L("Решайте хотя бы одну задачу в день, чтобы серия не прерывалась.", "Катар үзүлбөшү үчүн күнүнө жок дегенде бир маселе чыгарыңыз."))}
             </p>
         </section>
     );

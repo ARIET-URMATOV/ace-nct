@@ -320,7 +320,7 @@ export const conditionCases = (k: number): ConditionCase[] => {
     const kx = k === 1 ? "x" : `${k}x`;
     return [
         {
-            a: "x²", b: `${kx}`, condition: L("x — любое действительное число", "x — каалаган чыныгы сан"), answer: "Г",
+            a: "x²", b: kx, condition: L("x — любое действительное число", "x — каалаган чыныгы сан"), answer: "Г",
             why: L(
                 `x² − ${kx} = x(x − ${k}): при x = ${2 * k} это больше нуля, при x = ${num(k / 2)} — меньше. Соотношение зависит от x.`,
                 `x² − ${kx} = x(x − ${k}): x = ${2 * k} болгондо бул нөлдөн чоң, x = ${num(k / 2)} болгондо — кичине. Катыш x'ке көз каранды.`,
@@ -328,7 +328,7 @@ export const conditionCases = (k: number): ConditionCase[] => {
             sample: (r) => [uniform(r, -10, 10)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
         },
         {
-            a: "x²", b: `${kx}`, condition: f(`x > ${k}`), answer: "А",
+            a: "x²", b: kx, condition: f(`x > ${k}`), answer: "А",
             why: L(
                 `x² − ${kx} = x(x − ${k}) > 0 при x > ${k}, так как оба множителя положительны.`,
                 `x > ${k} болгондо x² − ${kx} = x(x − ${k}) > 0, анткени эки көбөйтүүчү тең оң.`,
@@ -336,7 +336,7 @@ export const conditionCases = (k: number): ConditionCase[] => {
             sample: (r) => [uniform(r, k + 0.001, k + 20)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
         },
         {
-            a: "x²", b: `${kx}`, condition: f(`0 < x < ${k}`), answer: "Б",
+            a: "x²", b: kx, condition: f(`0 < x < ${k}`), answer: "Б",
             why: L(
                 `x² − ${kx} = x(x − ${k}) < 0 при 0 < x < ${k}: первый множитель положителен, второй отрицателен.`,
                 `0 < x < ${k} болгондо x² − ${kx} = x(x − ${k}) < 0: биринчи көбөйтүүчү оң, экинчиси терс.`,

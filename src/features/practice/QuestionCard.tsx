@@ -5,6 +5,7 @@ import { getSkill, isChoice, type Localized, type Question } from "@/entities/co
 import { checkAnswer, type Submission } from "@/entities/content/lib/check";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { MathText } from "@/shared/ui/MathText";
+import { ReportProblem } from "./ReportProblem";
 
 export interface AnswerResult {
     correct: boolean;
@@ -158,6 +159,15 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
         return answered ? "border-rule" : "border-rule hover:border-pencil";
     };
 
+    /** The student's answer as text, for an error report. */
+    const studentAnswer = (() => {
+        if (!answered) return undefined;
+        if (isChoice(question)) return selected ? l(question.options.find((o) => o.id === selected)!.text) : undefined;
+        if (question.kind === "fields") return fieldInputs.join("; ");
+        if (question.kind === "set") return setInput || "—";
+        return undefined;
+    })();
+
     const hintButton = hintsShown < question.hints.length && (
         <button type="button" onClick={() => setHintsShown((n) => n + 1)} className="self-start text-pen underline underline-offset-4 sm:mr-auto">
             {hintsShown === 0 ? t("showHint") : t("nextHint")}
@@ -304,6 +314,10 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
                         </button>
                     </div>
                 )}
+            </div>
+
+            <div className="border-t border-rule px-5 sm:px-6 py-3">
+                <ReportProblem questionId={question.id} prompt={question.prompt} studentAnswer={studentAnswer} />
             </div>
         </div>
     );

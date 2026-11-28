@@ -1,25 +1,29 @@
 import type { CategoryId, ChoiceQuestion, Localized, QuestionOption, TaskType } from "../model/types";
 import { log, num } from "./format";
+import { ru } from "./tsoomo/common";
 import { createRng, int, pick, shuffle, type Rng } from "./random";
 
-const t = (ru: string): Localized => ({ ru });
+/** Text in Russian and Kyrgyz. */
+const L = (ru: string, ky: string): Localized => ({ ru, ky });
+/** A formula: the same in both languages. */
+const f = (text: string): Localized => ({ ru: text, ky: text });
 
 /* ───────────── ОРТ, часть I: сравнение величин ───────────── */
 
 export type Relation = "А" | "Б" | "В" | "Г";
 
-const relationText: Record<Relation, string> = {
-    А: "Величина в колонке А больше",
-    Б: "Величина в колонке Б больше",
-    В: "Величины равны",
-    Г: "Невозможно определить",
+const relationText: Record<Relation, Localized> = {
+    А: L("Величина в колонке А больше", "А тилкесиндеги чоңдук чоң"),
+    Б: L("Величина в колонке Б больше", "Б тилкесиндеги чоңдук чоң"),
+    В: L("Величины равны", "Чоңдуктар барабар"),
+    Г: L("Невозможно определить", "Аныктоо мүмкүн эмес"),
 };
 
 const compareNumbers = (a: number, b: number): Relation => (a > b ? "А" : a < b ? "Б" : "В");
 
-const COMPARISON_PROMPT = t("Сравните величины в колонках А и Б.");
+const COMPARISON_PROMPT = L("Сравните величины в колонках А и Б.", "А жана Б тилкелериндеги чоңдуктарды салыштырыңыз.");
 
-const COMPARISON_SECTION = t("ОРТ, основной тест, часть I: сравнение величин");
+const COMPARISON_SECTION: Localized = { ru: "ОРТ, основной тест, часть I: сравнение величин" };
 
 interface ComparisonSpec {
     id: string;
@@ -27,19 +31,29 @@ interface ComparisonSpec {
     difficulty: 1 | 2 | 3;
     a: string;
     b: string;
-    condition?: string;
+    condition?: Localized;
     answer: Relation;
     hints: Localized[];
     solution: Localized;
     /** Explanations for specific wrong answers; the rest get a generic one. */
-    wrong?: Partial<Record<Relation, string>>;
+    wrong?: Partial<Record<Relation, Localized>>;
 }
 
-const genericWrong = (chosen: Relation, answer: Relation): string => {
-    if (answer === "Г") return "Соотношение зависит от значений переменных: подберите два допустимых значения, при которых ответ получается разным.";
-    if (chosen === "Г") return "Здесь обе величины определены однозначно, поэтому их всегда можно сравнить. Ответ «Г» выбирают, только если при разных допустимых значениях соотношение меняется.";
-    if (chosen === "В") return "Величины не равны: вычислите обе и сравните результаты.";
-    return "Сравнение выполнено в обратную сторону: вычислите обе величины ещё раз.";
+const genericWrong = (chosen: Relation, answer: Relation): Localized => {
+    if (answer === "Г") {
+        return L(
+            "Соотношение зависит от значений переменных: подберите два допустимых значения, при которых ответ получается разным.",
+            "Катыш өзгөрмөлөрдүн маанилерине көз каранды: жооп ар башка чыга турган эки жол берилген маанини тандаңыз.",
+        );
+    }
+    if (chosen === "Г") {
+        return L(
+            "Здесь обе величины определены однозначно, поэтому их всегда можно сравнить. Ответ «Г» выбирают, только если при разных допустимых значениях соотношение меняется.",
+            "Бул жерде эки чоңдук тең бир маанилүү аныкталган, ошондуктан аларды дайыма салыштырууга болот. «Г» жообу ар кандай жол берилген маанилерде катыш өзгөргөндө гана тандалат.",
+        );
+    }
+    if (chosen === "В") return L("Величины не равны: вычислите обе и сравните результаты.", "Чоңдуктар барабар эмес: экөөнү тең эсептеп, натыйжаларды салыштырыңыз.");
+    return L("Сравнение выполнено в обратную сторону: вычислите обе величины ещё раз.", "Салыштыруу тескери жакка жасалды: эки чоңдукту тең кайра эсептеңиз.");
 };
 
 const comparison = (spec: ComparisonSpec): ChoiceQuestion => ({
@@ -47,25 +61,29 @@ const comparison = (spec: ComparisonSpec): ChoiceQuestion => ({
     skillId: spec.skillId,
     difficulty: spec.difficulty,
     prompt: COMPARISON_PROMPT,
-    columns: { a: t(spec.a), b: t(spec.b) },
-    condition: spec.condition ? t(spec.condition) : undefined,
+    columns: { a: f(spec.a), b: f(spec.b) },
+    condition: spec.condition,
     options: (Object.keys(relationText) as Relation[]).map((r): QuestionOption => ({
         id: r,
-        text: t(relationText[r]),
-        explanation: r === spec.answer ? undefined : t(spec.wrong?.[r] ?? genericWrong(r, spec.answer)),
+        text: relationText[r],
+        explanation: r === spec.answer ? undefined : spec.wrong?.[r] ?? genericWrong(r, spec.answer),
     })),
     correctOptionId: spec.answer,
     hints: spec.hints,
     solution: spec.solution,
 });
 
-/** Comparison answer phrased for solutions. */
-const verdict: Record<Relation, string> = {
-    А: "величина в колонке А больше. Ответ: (А).",
-    Б: "величина в колонке Б больше. Ответ: (Б).",
-    В: "величины равны. Ответ: (В).",
-    Г: "сравнить величины невозможно. Ответ: (Г).",
+/** Comparison answer phrased for the end of a solution, after "Значит," / "Демек,". */
+const verdict: Record<Relation, Localized> = {
+    А: L("величина в колонке А больше. Ответ: (А).", "А тилкесиндеги чоңдук чоң. Жообу: (А)."),
+    Б: L("величина в колонке Б больше. Ответ: (Б).", "Б тилкесиндеги чоңдук чоң. Жообу: (Б)."),
+    В: L("величины равны. Ответ: (В).", "чоңдуктар барабар. Жообу: (В)."),
+    Г: L("сравнить величины невозможно. Ответ: (Г).", "чоңдуктарды салыштыруу мүмкүн эмес. Жообу: (Г)."),
 };
+
+/** A solution that ends with the verdict: "…. Значит, <verdict>" / "…. Демек, <verdict>". */
+const concluded = (ru: string, ky: string, answer: Relation) =>
+    L(`${ru} Значит, ${verdict[answer].ru}`, `${ky} Демек, ${verdict[answer].ky}`);
 
 /** Fraction vs decimal. Denominators divide 1000, so every fraction is an exact decimal with at most 3 digits. */
 const fractionDecimal = (taskId: string) => (seed: number): ChoiceQuestion => {
@@ -94,14 +112,24 @@ const fractionDecimal = (taskId: string) => (seed: number): ChoiceQuestion => {
         b,
         answer,
         hints: [
-            t("Переведите обыкновенную дробь в десятичную: разделите числитель на знаменатель."),
-            t(`${fraction} = ${num(exact / 1000)}. Теперь сравните десятичные дроби поразрядно.`),
+            L("Переведите обыкновенную дробь в десятичную: разделите числитель на знаменатель.", "Жай бөлчөктү ондук бөлчөккө айлантыңыз: алымды бөлүмгө бөлүңүз."),
+            L(
+                `${fraction} = ${num(exact / 1000)}. Теперь сравните десятичные дроби поразрядно.`,
+                `${fraction} = ${num(exact / 1000)}. Эми ондук бөлчөктөрдү разряддар боюнча салыштырыңыз.`,
+            ),
         ],
-        solution: t(`${fraction} = ${p} : ${q} = ${num(exact / 1000)}. Сравниваем ${num(exact / 1000)} и ${decimalText} поразрядно: ${
-            exact === shown ? "числа совпадают" : `${num(Math.max(exact, shown) / 1000)} > ${num(Math.min(exact, shown) / 1000)}`
-        }, значит, ${verdict[answer]}`),
+        solution: (() => {
+            const order = `${num(Math.max(exact, shown) / 1000)} > ${num(Math.min(exact, shown) / 1000)}`;
+            return L(
+                `${fraction} = ${p} : ${q} = ${num(exact / 1000)}. Сравниваем ${num(exact / 1000)} и ${decimalText} поразрядно: ${exact === shown ? "числа совпадают" : order}, значит, ${verdict[answer].ru}`,
+                `${fraction} = ${p} : ${q} = ${num(exact / 1000)}. ${num(exact / 1000)} жана ${decimalText} разряддар боюнча салыштырылат: ${exact === shown ? "сандар дал келет" : order}, демек, ${verdict[answer].ky}`,
+            );
+        })(),
         wrong: {
-            В: answer === "В" ? undefined : `${fraction} = ${num(exact / 1000)}, а это не ${decimalText}: числа различаются в одном из разрядов после запятой.`,
+            В: answer === "В" ? undefined : L(
+                `${fraction} = ${num(exact / 1000)}, а это не ${decimalText}: числа различаются в одном из разрядов после запятой.`,
+                `${fraction} = ${num(exact / 1000)}, бул ${decimalText} эмес: сандар үтүрдөн кийинки разряддардын биринде айырмаланат.`,
+            ),
         },
     });
 };
@@ -122,13 +150,26 @@ const logarithms = (taskId: string) => (seed: number): ChoiceQuestion => {
         return comparison({
             id, skillId: taskId, difficulty: 2, a, b, answer,
             hints: [
-                t("Сравните каждый логарифм с единицей: logₐ x > 1, если x > a (при a > 1)."),
-                t(`${log(small, big)} > 1, так как ${big} > ${small}; ${log(big, small)} < 1, так как ${small} < ${big}.`),
+                L("Сравните каждый логарифм с единицей: logₐ x > 1, если x > a (при a > 1).", "Ар бир логарифмди бир менен салыштырыңыз: a > 1 болгондо, эгер x > a болсо, logₐ x > 1."),
+                L(
+                    `${log(small, big)} > 1, так как ${big} > ${small}; ${log(big, small)} < 1, так как ${small} < ${big}.`,
+                    `${log(small, big)} > 1, анткени ${big} > ${small}; ${log(big, small)} < 1, анткени ${small} < ${big}.`,
+                ),
             ],
-            solution: t(`${log(small, big)} — показатель степени, в которую нужно возвести ${small}, чтобы получить ${big}; так как ${big} > ${small}¹, он больше 1. ${log(big, small)} меньше 1, так как ${small} < ${big}¹. Значит, ${verdict[answer]}`),
+            solution: concluded(
+                `${log(small, big)} — показатель степени, в которую нужно возвести ${small}, чтобы получить ${big}; так как ${big} > ${small}¹, он больше 1. ${log(big, small)} меньше 1, так как ${small} < ${big}¹.`,
+                `${log(small, big)} — ${big} санын алуу үчүн ${small} санын көтөрүү керек болгон даражанын көрсөткүчү; ${big} > ${small}¹ болгондуктан, ал 1ден чоң. ${small} < ${big}¹ болгондуктан, ${log(big, small)} 1ден кичине.`,
+                answer,
+            ),
             wrong: {
-                Г: "Логарифмы с конкретными основаниями и аргументами — это конкретные числа, их всегда можно сравнить.",
-                [answer === "А" ? "Б" : "А"]: "Сравните оба логарифма с единицей: логарифм больше 1, когда аргумент больше основания.",
+                Г: L(
+                    "Логарифмы с конкретными основаниями и аргументами — это конкретные числа, их всегда можно сравнить.",
+                    "Негиздери жана аргументтери конкреттүү болгон логарифмдер — конкреттүү сандар, аларды дайыма салыштырууга болот.",
+                ),
+                [answer === "А" ? "Б" : "А"]: L(
+                    "Сравните оба логарифма с единицей: логарифм больше 1, когда аргумент больше основания.",
+                    "Эки логарифмди тең бир менен салыштырыңыз: аргумент негизден чоң болгондо логарифм 1ден чоң.",
+                ),
             },
         });
     }
@@ -141,9 +182,16 @@ const logarithms = (taskId: string) => (seed: number): ChoiceQuestion => {
         return comparison({
             id, skillId: taskId, difficulty: 2,
             a: log(x, x ** k), b: log(y, y ** k), answer: "В",
-            hints: [t("Представьте аргумент каждого логарифма как степень его основания."), t(`${x ** k} = ${x}^${k}, ${y ** k} = ${y}^${k}.`)],
-            solution: t(`${log(x, x ** k)} = ${k}, так как ${x}^${k} = ${x ** k}; ${log(y, y ** k)} = ${k}, так как ${y}^${k} = ${y ** k}. Значит, ${verdict.В}`),
-            wrong: { Г: "Оба логарифма вычисляются точно: это конкретные числа." },
+            hints: [
+                L("Представьте аргумент каждого логарифма как степень его основания.", "Ар бир логарифмдин аргументин анын негизинин даражасы катары жазыңыз."),
+                f(`${x ** k} = ${x}^${k}, ${y ** k} = ${y}^${k}.`),
+            ],
+            solution: concluded(
+                `${log(x, x ** k)} = ${k}, так как ${x}^${k} = ${x ** k}; ${log(y, y ** k)} = ${k}, так как ${y}^${k} = ${y ** k}.`,
+                `${log(x, x ** k)} = ${k}, анткени ${x}^${k} = ${x ** k}; ${log(y, y ** k)} = ${k}, анткени ${y}^${k} = ${y ** k}.`,
+                "В",
+            ),
+            wrong: { Г: L("Оба логарифма вычисляются точно: это конкретные числа.", "Эки логарифм тең так эсептелет: булар конкреттүү сандар.") },
         });
     }
 
@@ -163,11 +211,23 @@ const logarithms = (taskId: string) => (seed: number): ChoiceQuestion => {
         b: exactInA ? between : exact,
         answer,
         hints: [
-            t(`Найдите, между какими целыми числами лежит ${between}: ${baseA}^${k} = ${baseA ** k}, ${baseA}^${k + 1} = ${baseA ** (k + 1)}.`),
-            t(`${exact} = ${m}, так как ${baseB}^${m} = ${baseB ** m}.`),
+            L(
+                `Найдите, между какими целыми числами лежит ${between}: ${baseA}^${k} = ${baseA ** k}, ${baseA}^${k + 1} = ${baseA ** (k + 1)}.`,
+                `${between} кайсы бүтүн сандардын ортосунда жатканын табыңыз: ${baseA}^${k} = ${baseA ** k}, ${baseA}^${k + 1} = ${baseA ** (k + 1)}.`,
+            ),
+            L(`${exact} = ${m}, так как ${baseB}^${m} = ${baseB ** m}.`, `${exact} = ${m}, анткени ${baseB}^${m} = ${baseB ** m}.`),
         ],
-        solution: t(`${baseA ** k} < ${x} < ${baseA ** (k + 1)}, поэтому ${k} < ${between} < ${k + 1}. ${exact} = ${m}. Значит, ${verdict[answer]}`),
-        wrong: { В: `${between} не целое число, так как ${x} не является степенью числа ${baseA}, а ${exact} = ${m}.` },
+        solution: concluded(
+            `${baseA ** k} < ${x} < ${baseA ** (k + 1)}, поэтому ${k} < ${between} < ${k + 1}. ${exact} = ${m}.`,
+            `${baseA ** k} < ${x} < ${baseA ** (k + 1)}, ошондуктан ${k} < ${between} < ${k + 1}. ${exact} = ${m}.`,
+            answer,
+        ),
+        wrong: {
+            В: L(
+                `${between} не целое число, так как ${x} не является степенью числа ${baseA}, а ${exact} = ${m}.`,
+                `${between} бүтүн сан эмес, анткени ${x} саны ${baseA} санынын даражасы эмес, ал эми ${exact} = ${m}.`,
+            ),
+        },
     });
 };
 
@@ -213,15 +273,29 @@ const newOperation = (taskId: string) => (seed: number): ChoiceQuestion => {
         difficulty: 1,
         a: expr(x, y),
         b: columnB,
-        condition: `Для любых чисел a и b операция ${symbol} определена так: a ${symbol} b = ${op.rule}.`,
+        condition: L(
+            `Для любых чисел a и b операция ${symbol} определена так: a ${symbol} b = ${op.rule}.`,
+            `Каалаган a жана b сандары үчүн ${symbol} амалы мындай аныкталган: a ${symbol} b = ${op.rule}.`,
+        ),
         answer,
         hints: [
-            t("Подставьте в правую часть определения первое число вместо a и второе вместо b."),
-            t(`${expr(x, y)} = ${num(left)}.`),
+            L("Подставьте в правую часть определения первое число вместо a и второе вместо b.", "Аныктаманын оң бөлүгүнө a'нын ордуна биринчи санды, b'нин ордуна экинчи санды коюңуз."),
+            f(`${expr(x, y)} = ${num(left)}.`),
         ],
-        solution: t(`${expr(x, y)} = ${substitute(op.template, x, y)} = ${num(left)}${swap ? `; ${expr(y, x)} = ${substitute(op.template, y, x)} = ${num(right)}` : ""}. Сравниваем ${num(left)} и ${num(right)}: ${verdict[answer]}`),
+        solution: (() => {
+            const steps = `${expr(x, y)} = ${substitute(op.template, x, y)} = ${num(left)}${swap ? `; ${expr(y, x)} = ${substitute(op.template, y, x)} = ${num(right)}` : ""}.`;
+            return L(
+                `${steps} Сравниваем ${num(left)} и ${num(right)}: ${verdict[answer].ru}`,
+                `${steps} ${num(left)} жана ${num(right)} салыштырылат: ${verdict[answer].ky}`,
+            );
+        })(),
         wrong: swap && answer !== "В"
-            ? { [answer === "А" ? "Б" : "А"]: "Порядок важен: a — это число слева от знака операции, b — справа. Проверьте подстановку." }
+            ? {
+                [answer === "А" ? "Б" : "А"]: L(
+                    "Порядок важен: a — это число слева от знака операции, b — справа. Проверьте подстановку.",
+                    "Тартип маанилүү: a — амалдын белгисинен сол жактагы сан, b — оң жактагы сан. Коюуну текшериңиз.",
+                ),
+            }
             : undefined,
     });
 };
@@ -230,9 +304,9 @@ const newOperation = (taskId: string) => (seed: number): ChoiceQuestion => {
 export interface ConditionCase {
     a: string;
     b: string;
-    condition: string;
+    condition: Localized;
     answer: Relation;
-    why: string;
+    why: Localized;
     /** For tests: random admissible values and both quantities as functions of them. */
     sample: (rng: Rng) => number[];
     valueA: (v: number[]) => number;
@@ -241,59 +315,84 @@ export interface ConditionCase {
 
 const uniform = (rng: Rng, min: number, max: number) => min + rng() * (max - min);
 
-export const conditionCases = (k: number): ConditionCase[] => [
-    {
-        a: "x²", b: `${k}x`, condition: "x — любое действительное число", answer: "Г",
-        why: `x² − ${k}x = x(x − ${k}): при x = ${2 * k} это больше нуля, при x = ${num(k / 2)} — меньше. Соотношение зависит от x.`,
-        sample: (r) => [uniform(r, -10, 10)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
-    },
-    {
-        a: "x²", b: `${k}x`, condition: `x > ${k}`, answer: "А",
-        why: `x² − ${k}x = x(x − ${k}) > 0 при x > ${k}, так как оба множителя положительны.`,
-        sample: (r) => [uniform(r, k + 0.001, k + 20)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
-    },
-    {
-        a: "x²", b: `${k}x`, condition: `0 < x < ${k}`, answer: "Б",
-        why: `x² − ${k}x = x(x − ${k}) < 0 при 0 < x < ${k}: первый множитель положителен, второй отрицателен.`,
-        sample: (r) => [uniform(r, 0.001, k - 0.001)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
-    },
-    {
-        a: `x² + ${k * k}`, b: `${2 * k}x`, condition: "x — любое действительное число", answer: "Г",
-        why: `x² + ${k * k} − ${2 * k}x = (x − ${k})² ≥ 0: при x = ${k} величины равны, при остальных x величина в колонке А больше.`,
-        sample: (r) => [r() < 0.3 ? k : uniform(r, -10, 10)], valueA: ([x]) => x * x + k * k, valueB: ([x]) => 2 * k * x,
-    },
-    {
-        a: `x² + ${k * k}`, b: `${2 * k}x`, condition: `x ≠ ${k}`, answer: "А",
-        why: `x² + ${k * k} − ${2 * k}x = (x − ${k})² > 0 при x ≠ ${k}.`,
-        sample: (r) => [uniform(r, -10, 10) + (r() < 0.5 ? 0.001 : 0)], valueA: ([x]) => x * x + k * k, valueB: ([x]) => 2 * k * x,
-    },
-    {
-        a: `${k}/x`, b: "x", condition: `x > ${Math.ceil(Math.sqrt(k))}`, answer: "Б",
-        why: `При x > ${Math.ceil(Math.sqrt(k))} выполняется x² > ${k}, поэтому ${k}/x < x.`,
-        sample: (r) => [uniform(r, Math.ceil(Math.sqrt(k)) + 0.001, 30)], valueA: ([x]) => k / x, valueB: ([x]) => x,
-    },
-    {
-        a: "|x| + x", b: "0", condition: "x — любое действительное число", answer: "Г",
-        why: "При x ≤ 0 сумма |x| + x равна 0, при x > 0 она больше 0. Соотношение зависит от x.",
-        sample: (r) => [uniform(r, -10, 10)], valueA: ([x]) => Math.abs(x) + x, valueB: () => 0,
-    },
-    {
-        a: "|x| + x", b: "0", condition: "x < 0", answer: "В",
-        why: "При x < 0 модуль |x| = −x, поэтому |x| + x = −x + x = 0.",
-        sample: (r) => [uniform(r, -10, -0.001)], valueA: ([x]) => Math.abs(x) + x, valueB: () => 0,
-    },
-    {
-        a: "sin α + cos β", b: "−2", condition: "α и β — любые действительные числа", answer: "Г",
-        why: "−1 ≤ sin α ≤ 1 и −1 ≤ cos β ≤ 1, поэтому −2 ≤ sin α + cos β ≤ 2. Сумма может быть равна −2 (α = −π/2, β = π) или больше −2.",
-        sample: (r) => [r() < 0.3 ? -Math.PI / 2 : uniform(r, -7, 7), r() < 0.3 ? Math.PI : uniform(r, -7, 7)],
-        valueA: ([a, b]) => Math.sin(a) + Math.cos(b), valueB: () => -2,
-    },
-    {
-        a: "sin α + cos β", b: String(k + 2), condition: "α и β — любые действительные числа", answer: "Б",
-        why: `sin α + cos β ≤ 1 + 1 = 2 < ${k + 2} при любых α и β.`,
-        sample: (r) => [uniform(r, -7, 7), uniform(r, -7, 7)], valueA: ([a, b]) => Math.sin(a) + Math.cos(b), valueB: () => k + 2,
-    },
-];
+export const conditionCases = (k: number): ConditionCase[] => {
+    // "1x" is written as "x".
+    const kx = k === 1 ? "x" : `${k}x`;
+    return [
+        {
+            a: "x²", b: `${kx}`, condition: L("x — любое действительное число", "x — каалаган чыныгы сан"), answer: "Г",
+            why: L(
+                `x² − ${kx} = x(x − ${k}): при x = ${2 * k} это больше нуля, при x = ${num(k / 2)} — меньше. Соотношение зависит от x.`,
+                `x² − ${kx} = x(x − ${k}): x = ${2 * k} болгондо бул нөлдөн чоң, x = ${num(k / 2)} болгондо — кичине. Катыш x'ке көз каранды.`,
+            ),
+            sample: (r) => [uniform(r, -10, 10)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
+        },
+        {
+            a: "x²", b: `${kx}`, condition: f(`x > ${k}`), answer: "А",
+            why: L(
+                `x² − ${kx} = x(x − ${k}) > 0 при x > ${k}, так как оба множителя положительны.`,
+                `x > ${k} болгондо x² − ${kx} = x(x − ${k}) > 0, анткени эки көбөйтүүчү тең оң.`,
+            ),
+            sample: (r) => [uniform(r, k + 0.001, k + 20)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
+        },
+        {
+            a: "x²", b: `${kx}`, condition: f(`0 < x < ${k}`), answer: "Б",
+            why: L(
+                `x² − ${kx} = x(x − ${k}) < 0 при 0 < x < ${k}: первый множитель положителен, второй отрицателен.`,
+                `0 < x < ${k} болгондо x² − ${kx} = x(x − ${k}) < 0: биринчи көбөйтүүчү оң, экинчиси терс.`,
+            ),
+            sample: (r) => [uniform(r, 0.001, k - 0.001)], valueA: ([x]) => x * x, valueB: ([x]) => k * x,
+        },
+        {
+            a: `x² + ${k * k}`, b: `${2 * k}x`, condition: L("x — любое действительное число", "x — каалаган чыныгы сан"), answer: "Г",
+            why: L(
+                `x² + ${k * k} − ${2 * k}x = (x − ${k})² ≥ 0: при x = ${k} величины равны, при остальных x величина в колонке А больше.`,
+                `x² + ${k * k} − ${2 * k}x = (x − ${k})² ≥ 0: x = ${k} болгондо чоңдуктар барабар, x'тин калган маанилеринде А тилкесиндеги чоңдук чоң.`,
+            ),
+            sample: (r) => [r() < 0.3 ? k : uniform(r, -10, 10)], valueA: ([x]) => x * x + k * k, valueB: ([x]) => 2 * k * x,
+        },
+        {
+            a: `x² + ${k * k}`, b: `${2 * k}x`, condition: f(`x ≠ ${k}`), answer: "А",
+            why: L(`x² + ${k * k} − ${2 * k}x = (x − ${k})² > 0 при x ≠ ${k}.`, `x ≠ ${k} болгондо x² + ${k * k} − ${2 * k}x = (x − ${k})² > 0.`),
+            sample: (r) => [uniform(r, -10, 10) + (r() < 0.5 ? 0.001 : 0)], valueA: ([x]) => x * x + k * k, valueB: ([x]) => 2 * k * x,
+        },
+        {
+            a: `${k}/x`, b: "x", condition: f(`x > ${Math.ceil(Math.sqrt(k))}`), answer: "Б",
+            why: L(
+                `При x > ${Math.ceil(Math.sqrt(k))} выполняется x² > ${k}, поэтому ${k}/x < x.`,
+                `x > ${Math.ceil(Math.sqrt(k))} болгондо x² > ${k}, ошондуктан ${k}/x < x.`,
+            ),
+            sample: (r) => [uniform(r, Math.ceil(Math.sqrt(k)) + 0.001, 30)], valueA: ([x]) => k / x, valueB: ([x]) => x,
+        },
+        {
+            a: "|x| + x", b: "0", condition: L("x — любое действительное число", "x — каалаган чыныгы сан"), answer: "Г",
+            why: L(
+                "При x ≤ 0 сумма |x| + x равна 0, при x > 0 она больше 0. Соотношение зависит от x.",
+                "x ≤ 0 болгондо |x| + x суммасы 0гө барабар, x > 0 болгондо 0дөн чоң. Катыш x'ке көз каранды.",
+            ),
+            sample: (r) => [uniform(r, -10, 10)], valueA: ([x]) => Math.abs(x) + x, valueB: () => 0,
+        },
+        {
+            a: "|x| + x", b: "0", condition: f("x < 0"), answer: "В",
+            why: L("При x < 0 модуль |x| = −x, поэтому |x| + x = −x + x = 0.", "x < 0 болгондо |x| = −x, ошондуктан |x| + x = −x + x = 0."),
+            sample: (r) => [uniform(r, -10, -0.001)], valueA: ([x]) => Math.abs(x) + x, valueB: () => 0,
+        },
+        {
+            a: "sin α + cos β", b: "−2", condition: L("α и β — любые действительные числа", "α жана β — каалаган чыныгы сандар"), answer: "Г",
+            why: L(
+                "−1 ≤ sin α ≤ 1 и −1 ≤ cos β ≤ 1, поэтому −2 ≤ sin α + cos β ≤ 2. Сумма может быть равна −2 (α = −π/2, β = π) или больше −2.",
+                "−1 ≤ sin α ≤ 1 жана −1 ≤ cos β ≤ 1, ошондуктан −2 ≤ sin α + cos β ≤ 2. Сумма −2ге барабар (α = −π/2, β = π) же −2ден чоң болушу мүмкүн.",
+            ),
+            sample: (r) => [r() < 0.3 ? -Math.PI / 2 : uniform(r, -7, 7), r() < 0.3 ? Math.PI : uniform(r, -7, 7)],
+            valueA: ([a, b]) => Math.sin(a) + Math.cos(b), valueB: () => -2,
+        },
+        {
+            a: "sin α + cos β", b: String(k + 2), condition: L("α и β — любые действительные числа", "α жана β — каалаган чыныгы сандар"), answer: "Б",
+            why: L(`sin α + cos β ≤ 1 + 1 = 2 < ${k + 2} при любых α и β.`, `Каалаган α жана β үчүн sin α + cos β ≤ 1 + 1 = 2 < ${k + 2}.`),
+            sample: (r) => [uniform(r, -7, 7), uniform(r, -7, 7)], valueA: ([a, b]) => Math.sin(a) + Math.cos(b), valueB: () => k + 2,
+        },
+    ];
+};
 
 const conditional = (taskId: string) => (seed: number): ChoiceQuestion => {
     const rng = createRng(seed);
@@ -308,25 +407,28 @@ const conditional = (taskId: string) => (seed: number): ChoiceQuestion => {
         condition: c.condition,
         answer: c.answer,
         hints: [
-            t("Перенесите всё в одну часть: рассмотрите разность величин из колонок А и Б."),
-            t("Определите знак разности при всех значениях из условия. Если знак бывает разным или разность может быть равна нулю, ответ — (Г)."),
+            L("Перенесите всё в одну часть: рассмотрите разность величин из колонок А и Б.", "Баарын бир бөлүккө өткөрүңүз: А жана Б тилкелериндеги чоңдуктардын айырмасын карап чыгыңыз."),
+            L(
+                "Определите знак разности при всех значениях из условия. Если знак бывает разным или разность может быть равна нулю, ответ — (Г).",
+                "Шарттагы бардык маанилерде айырманын белгисин аныктаңыз. Эгер белги ар кандай болсо же айырма нөлгө барабар болушу мүмкүн болсо, жооп — (Г).",
+            ),
         ],
-        solution: t(`${c.why} Значит, ${verdict[c.answer]}`),
+        solution: concluded(c.why.ru, c.why.ky!, c.answer),
     });
 };
 
 /* ───────────── ОРТ, часть II: выбор ответа из пяти ───────────── */
 
-const PART_TWO_SECTION = t("ОРТ, основной тест, часть II: выбор ответа");
+const PART_TWO_SECTION: Localized = { ru: "ОРТ, основной тест, часть II: выбор ответа" };
 const LETTERS = ["А", "Б", "В", "Г", "Д"] as const;
 
 /** Five numeric options listed in ascending order, as in the ОРТ booklet. */
-const numericOptions = (values: number[], correct: number, explain: (v: number) => string, unit = "") => {
+const numericOptions = (values: number[], correct: number, explain: (v: number) => Localized, unit = "") => {
     const sorted = [...values].sort((x, y) => x - y);
     const options: QuestionOption[] = sorted.map((v, i) => ({
         id: LETTERS[i],
-        text: t(`${num(v)}${unit}`),
-        explanation: v === correct ? undefined : t(explain(v)),
+        text: f(`${num(v)}${unit}`),
+        explanation: v === correct ? undefined : explain(v),
     }));
     return { options, correctOptionId: LETTERS[sorted.indexOf(correct)] };
 };
@@ -355,21 +457,39 @@ const meanFromTable = (taskId: string) => (seed: number): ChoiceQuestion => {
         id: `gen:${taskId}:${seed}`,
         skillId: taskId,
         difficulty: 2,
-        prompt: t(`В таблице показано распределение баллов на экзамене, который сдавали ${total} студентов. Какое из чисел наиболее близко к среднему арифметическому экзаменационных баллов?`),
+        prompt: L(
+            `В таблице показано распределение баллов на экзамене, который сдавали ${total} ${ru(total, ["студент", "студента", "студентов"])}. Какое из чисел наиболее близко к среднему арифметическому экзаменационных баллов?`,
+            `Таблицада ${total} студент тапшырган экзамендеги баллдардын бөлүштүрүлүшү көрсөтүлгөн. Кайсы сан экзамендик баллдардын орточо арифметикалык маанисине эң жакын?`,
+        ),
         table: {
-            columns: [t("Балл"), t("Число студентов")],
+            columns: [L("Балл", "Балл"), L("Число студентов", "Студенттердин саны")],
             rows: scores.map((s, i) => [String(s), String(counts[i])]),
         },
         ...numericOptions(values, closest, (v) =>
             v === unweighted
-                ? "Это среднее самих баллов 2, 3, 4 и 5 без учёта того, сколько студентов получили каждый балл. Каждый балл нужно умножить на число студентов."
-                : `Среднее равно ${sum}/${total} ≈ ${num(Math.round(mean * 1000) / 1000)}, поэтому ближайшее значение — ${num(closest)}, а не ${num(v)}.`,
+                ? L(
+                    "Это среднее самих баллов 2, 3, 4 и 5 без учёта того, сколько студентов получили каждый балл. Каждый балл нужно умножить на число студентов.",
+                    "Бул 2, 3, 4 жана 5 баллдарынын өзүнүн орточосу, ар бир баллды канча студент алганы эсепке алынган эмес. Ар бир баллды студенттердин санына көбөйтүү керек.",
+                )
+                : L(
+                    `Среднее равно ${sum}/${total} ≈ ${num(Math.round(mean * 1000) / 1000)}, поэтому ближайшее значение — ${num(closest)}, а не ${num(v)}.`,
+                    `Орточо маани ${sum}/${total} ≈ ${num(Math.round(mean * 1000) / 1000)}, ошондуктан эң жакын маани — ${num(closest)}, ${num(v)} эмес.`,
+                ),
         ),
         hints: [
-            t("Среднее арифметическое = сумма всех баллов / число студентов. Каждый балл встречается столько раз, сколько студентов его получили."),
-            t(`Сумма баллов: ${scores.map((s, i) => `${s} · ${counts[i]}`).join(" + ")} = ${sum}.`),
+            L(
+                "Среднее арифметическое = сумма всех баллов / число студентов. Каждый балл встречается столько раз, сколько студентов его получили.",
+                "Орточо арифметикалык маани = бардык баллдардын суммасы / студенттердин саны. Ар бир балл аны канча студент алса, ошончо жолу кездешет.",
+            ),
+            L(
+                `Сумма баллов: ${scores.map((s, i) => `${s} · ${counts[i]}`).join(" + ")} = ${sum}.`,
+                `Баллдардын суммасы: ${scores.map((s, i) => `${s} · ${counts[i]}`).join(" + ")} = ${sum}.`,
+            ),
         ],
-        solution: t(`Сумма баллов: ${scores.map((s, i) => `${s} · ${counts[i]}`).join(" + ")} = ${sum}. Среднее: ${sum} / ${total} ≈ ${num(Math.round(mean * 1000) / 1000)}. Ближайшее из чисел — ${num(closest)}.`),
+        solution: L(
+            `Сумма баллов: ${scores.map((s, i) => `${s} · ${counts[i]}`).join(" + ")} = ${sum}. Среднее: ${sum} / ${total} ≈ ${num(Math.round(mean * 1000) / 1000)}. Ближайшее из чисел — ${num(closest)}.`,
+            `Баллдардын суммасы: ${scores.map((s, i) => `${s} · ${counts[i]}`).join(" + ")} = ${sum}. Орточо маани: ${sum} / ${total} ≈ ${num(Math.round(mean * 1000) / 1000)}. Сандардын ичинен эң жакыны — ${num(closest)}.`,
+        ),
     };
 };
 
@@ -382,10 +502,19 @@ const twoStepPercent = (taskId: string) => (seed: number): ChoiceQuestion => {
     const swapped = ((100 - p) * (100 + q)) / 100;
     const wrongSign = 100 + p - q + (p * q) / 100;
 
-    const explanations = new Map<number, string>([
-        [added, `Проценты нельзя просто сложить: снижение на ${q}% считается от уже повышенной цены, а не от первоначальной.`],
-        [swapped, "Перепутаны направления изменений: сначала цену повысили, затем снизили."],
-        [wrongSign, `Знак последнего слагаемого: (100 + ${p})(100 − ${q})/100 = 100 + ${p} − ${q} − ${p}·${q}/100.`],
+    const explanations = new Map<number, Localized>([
+        [added, L(
+            `Проценты нельзя просто сложить: снижение на ${q}% считается от уже повышенной цены, а не от первоначальной.`,
+            `Пайыздарды жөн эле кошууга болбойт: ${q}% төмөндөтүү баштапкы баадан эмес, көтөрүлгөн баадан эсептелет.`,
+        )],
+        [swapped, L(
+            "Перепутаны направления изменений: сначала цену повысили, затем снизили.",
+            "Өзгөрүүлөрдүн багыттары чаташып калган: адегенде баа көтөрүлүп, андан кийин төмөндөтүлгөн.",
+        )],
+        [wrongSign, L(
+            `Знак последнего слагаемого: (100 + ${p})(100 − ${q})/100 = 100 + ${p} − ${q} − ${p}·${q}/100.`,
+            `Акыркы кошулуучунун белгиси: (100 + ${p})(100 − ${q})/100 = 100 + ${p} − ${q} − ${p}·${q}/100.`,
+        )],
     ]);
     const values = [correct];
     for (const v of [added, swapped, wrongSign, correct - 5, correct + 5, correct - 10, correct + 10]) {
@@ -397,28 +526,40 @@ const twoStepPercent = (taskId: string) => (seed: number): ChoiceQuestion => {
         id: `gen:${taskId}:${seed}`,
         skillId: taskId,
         difficulty: 2,
-        prompt: t(`Цену товара сначала повысили на ${p}%, а затем снизили на ${q}%. Сколько процентов от первоначальной цены составляет новая цена?`),
-        ...numericOptions(values, correct, (v) => explanations.get(v) ?? `Новая цена составляет ${num(correct)}% от первоначальной: (100 + ${p})/100 · (100 − ${q})/100 · 100%.`, "%"),
+        prompt: L(
+            `Цену товара сначала повысили на ${p}%, а затем снизили на ${q}%. Сколько процентов от первоначальной цены составляет новая цена?`,
+            `Товардын баасын адегенде ${p}% көтөрүп, андан кийин ${q}% төмөндөтүштү. Жаңы баа баштапкы баанын канча пайызын түзөт?`,
+        ),
+        ...numericOptions(values, correct, (v) => explanations.get(v) ?? L(
+            `Новая цена составляет ${num(correct)}% от первоначальной: (100 + ${p})/100 · (100 − ${q})/100 · 100%.`,
+            `Жаңы баа баштапкы баанын ${num(correct)}% түзөт: (100 + ${p})/100 · (100 − ${q})/100 · 100%.`,
+        ), "%"),
         hints: [
-            t(`Повышение на ${p}% — это умножение цены на ${num((100 + p) / 100)}, снижение на ${q}% — умножение на ${num((100 - q) / 100)}.`),
-            t(`${num((100 + p) / 100)} · ${num((100 - q) / 100)} = ${num(correct / 100)}.`),
+            L(
+                `Повышение на ${p}% — это умножение цены на ${num((100 + p) / 100)}, снижение на ${q}% — умножение на ${num((100 - q) / 100)}.`,
+                `${p}% көтөрүү — бааны ${num((100 + p) / 100)} санына көбөйтүү, ${q}% төмөндөтүү — ${num((100 - q) / 100)} санына көбөйтүү.`,
+            ),
+            f(`${num((100 + p) / 100)} · ${num((100 - q) / 100)} = ${num(correct / 100)}.`),
         ],
-        solution: t(`Пусть первоначальная цена равна 100%. После повышения: 100 · ${num((100 + p) / 100)} = ${num(100 + p)}%. После снижения: ${num(100 + p)} · ${num((100 - q) / 100)} = ${num(correct)}%.`),
+        solution: L(
+            `Пусть первоначальная цена равна 100%. После повышения: 100 · ${num((100 + p) / 100)} = ${num(100 + p)}%. После снижения: ${num(100 + p)} · ${num((100 - q) / 100)} = ${num(correct)}%.`,
+            `Баштапкы баа 100% болсун. Көтөрүлгөндөн кийин: 100 · ${num((100 + p) / 100)} = ${num(100 + p)}%. Төмөндөтүлгөндөн кийин: ${num(100 + p)} · ${num((100 - q) / 100)} = ${num(correct)}%.`,
+        ),
     };
 };
 
 /* ───────────── Task types ───────────── */
 
 interface TypeIntuition {
-    essence: string;
-    focus: string;
-    attention: string;
+    essence: Localized;
+    focus: Localized;
+    attention: Localized;
 }
 
 /** Every generated question gets the task type's intuition as hints and as the explanation. */
 const withIntuition = (make: (taskId: string) => (seed: number) => ChoiceQuestion, intuition: TypeIntuition) => (taskId: string) => {
     const generate = make(taskId);
-    const parts = { essence: t(intuition.essence), focus: t(intuition.focus), attention: t(intuition.attention) };
+    const parts = intuition;
     return (seed: number): ChoiceQuestion => ({
         ...generate(seed),
         hints: [parts.essence, parts.focus, parts.attention],
@@ -426,45 +567,93 @@ const withIntuition = (make: (taskId: string) => (seed: number) => ChoiceQuestio
     });
 };
 
-const shodan = (id: string, source: Localized, category: CategoryId, title: string, intuition: TypeIntuition, make: (taskId: string) => (seed: number) => ChoiceQuestion): TaskType => ({
+const shodan = (id: string, source: Localized, category: CategoryId, title: Localized, intuition: TypeIntuition, make: (taskId: string) => (seed: number) => ChoiceQuestion): TaskType => ({
     id,
     subjectId: "math",
     gradeId: "shodan",
     source,
     category,
-    title: t(title),
+    title,
     generate: withIntuition(make, intuition)(id),
 });
 
 export const shodanMathTasks: TaskType[] = [
-    shodan("ort-compare-fractions", COMPARISON_SECTION, "comparison", "Обыкновенная и десятичная дробь", {
-        essence: "Сравниваются два числа, записанные в разной форме.",
-        focus: "Приведи обе величины к одной форме: раздели числитель на знаменатель и сравни десятичные дроби поразрядно.",
-        attention: "Конкретные числа всегда можно сравнить, поэтому ответ (Г) здесь невозможен.",
+    shodan("ort-compare-fractions", COMPARISON_SECTION, "comparison", L("Обыкновенная и десятичная дробь", "Жай жана ондук бөлчөк"), {
+        essence: L("Сравниваются два числа, записанные в разной форме.", "Ар кандай формада жазылган эки сан салыштырылат."),
+        focus: L(
+            "Приведите обе величины к одной форме: разделите числитель на знаменатель и сравните десятичные дроби поразрядно.",
+            "Эки чоңдукту бир формага келтириңиз: алымды бөлүмгө бөлүп, ондук бөлчөктөрдү разряддар боюнча салыштырыңыз.",
+        ),
+        attention: L(
+            "Конкретные числа всегда можно сравнить, поэтому ответ (Г) здесь невозможен.",
+            "Конкреттүү сандарды дайыма салыштырууга болот, ошондуктан бул жерде (Г) жообу мүмкүн эмес.",
+        ),
     }, fractionDecimal),
-    shodan("ort-compare-logarithms", COMPARISON_SECTION, "comparison", "Логарифмы", {
-        essence: "Логарифмы почти никогда не вычисляются точно, но их можно зажать между соседними целыми числами.",
-        focus: "$\\log_a x = k$, если $a^k = x$. Если $a^k < x < a^{k+1}$, то $k < \\log_a x < k + 1$. Сравни оценки.",
-        attention: "При $a > 1$ логарифм больше $1$, когда аргумент больше основания, и меньше $1$, когда меньше.",
+    shodan("ort-compare-logarithms", COMPARISON_SECTION, "comparison", L("Логарифмы", "Логарифмдер"), {
+        essence: L(
+            "Логарифмы почти никогда не вычисляются точно, но их можно зажать между соседними целыми числами.",
+            "Логарифмдер дээрлик эч качан так эсептелбейт, бирок аларды коңшу бүтүн сандардын ортосуна кысып коюуга болот.",
+        ),
+        focus: L(
+            "$\\log_a x = k$, если $a^k = x$. Если $a^k < x < a^{k+1}$, то $k < \\log_a x < k + 1$. Сравните оценки.",
+            "Эгер $a^k = x$ болсо, $\\log_a x = k$. Эгер $a^k < x < a^{k+1}$ болсо, анда $k < \\log_a x < k + 1$. Баалоолорду салыштырыңыз.",
+        ),
+        attention: L(
+            "При $a > 1$ логарифм больше $1$, когда аргумент больше основания, и меньше $1$, когда меньше.",
+            "$a > 1$ болгондо аргумент негизден чоң болсо, логарифм $1$ден чоң, кичине болсо — $1$ден кичине.",
+        ),
     }, logarithms),
-    shodan("ort-compare-operation", COMPARISON_SECTION, "comparison", "Новая операция", {
-        essence: "В условии определена незнакомая операция — это просто формула, в которую нужно подставить числа.",
-        focus: "Подставь первое число вместо $a$, второе — вместо $b$, вычисли обе величины и сравни.",
-        attention: "Порядок чисел важен: $2 \\otimes 3$ и $3 \\otimes 2$ обычно не равны. Отрицательные числа подставляй в скобках.",
+    shodan("ort-compare-operation", COMPARISON_SECTION, "comparison", L("Новая операция", "Жаңы амал"), {
+        essence: L(
+            "В условии определена незнакомая операция — это просто формула, в которую нужно подставить числа.",
+            "Шартта тааныш эмес амал аныкталган — бул жөн гана сандарды коюу керек болгон формула.",
+        ),
+        focus: L(
+            "Подставьте первое число вместо $a$, второе — вместо $b$, вычислите обе величины и сравните.",
+            "Биринчи санды $a$'нын ордуна, экинчисин $b$'нин ордуна коюп, эки чоңдукту тең эсептеп, салыштырыңыз.",
+        ),
+        attention: L(
+            "Порядок чисел важен: $2 \\otimes 3$ и $3 \\otimes 2$ обычно не равны. Отрицательные числа подставляйте в скобках.",
+            "Сандардын тартиби маанилүү: $2 \\otimes 3$ жана $3 \\otimes 2$ адатта барабар эмес. Терс сандарды кашаага алып коюңуз.",
+        ),
     }, newOperation),
-    shodan("ort-compare-condition", COMPARISON_SECTION, "comparison", "Величины с условием", {
-        essence: "Величины зависят от переменной, и ответ зависит от того, какие значения она может принимать.",
-        focus: "Составь разность А − Б, упрости её (вынеси множитель, выдели полный квадрат) и определи её знак при всех допустимых значениях.",
-        attention: "Если знак меняется или разность может стать нулём, ответ (Г). Проверь двумя конкретными значениями.",
+    shodan("ort-compare-condition", COMPARISON_SECTION, "comparison", L("Величины с условием", "Шарты бар чоңдуктар"), {
+        essence: L(
+            "Величины зависят от переменной, и ответ зависит от того, какие значения она может принимать.",
+            "Чоңдуктар өзгөрмөгө көз каранды, ал эми жооп өзгөрмө кандай маанилерди ала аларына көз каранды.",
+        ),
+        focus: L(
+            "Составьте разность А − Б, упростите её (вынесите множитель, выделите полный квадрат) и определите её знак при всех допустимых значениях.",
+            "А − Б айырмасын түзүп, аны жөнөкөйлөтүңүз (көбөйтүүчүнү кашаанын сыртына чыгарыңыз, толук квадратты бөлүп алыңыз) жана бардык жол берилген маанилерде анын белгисин аныктаңыз.",
+        ),
+        attention: L(
+            "Если знак меняется или разность может стать нулём, ответ (Г). Проверьте двумя конкретными значениями.",
+            "Эгер белги өзгөрсө же айырма нөл болушу мүмкүн болсо, жооп (Г). Эки конкреттүү маани менен текшериңиз.",
+        ),
     }, conditional),
-    shodan("ort-mean-table", PART_TWO_SECTION, "combinatorics", "Среднее арифметическое по таблице", {
-        essence: "Среднее по таблице частот: каждое значение встречается столько раз, сколько указано в таблице.",
-        focus: "Умножь каждое значение на его частоту, сложи и раздели на общее число.",
-        attention: "Среднее самих значений без учёта частот — типичная ошибка.",
+    shodan("ort-mean-table", PART_TWO_SECTION, "combinatorics", L("Среднее арифметическое по таблице", "Таблица боюнча орточо арифметикалык маани"), {
+        essence: L(
+            "Среднее по таблице частот: каждое значение встречается столько раз, сколько указано в таблице.",
+            "Жыштыктар таблицасы боюнча орточо маани: ар бир маани таблицада көрсөтүлгөн сандай жолу кездешет.",
+        ),
+        focus: L(
+            "Умножьте каждое значение на его частоту, сложите и разделите на общее число.",
+            "Ар бир маанини анын жыштыгына көбөйтүп, кошуп, жалпы санга бөлүңүз.",
+        ),
+        attention: L(
+            "Среднее самих значений без учёта частот — типичная ошибка.",
+            "Жыштыктарды эсепке албай, маанилердин өзүнүн орточосун алуу — типтүү ката.",
+        ),
     }, meanFromTable),
-    shodan("ort-percent-two-step", PART_TWO_SECTION, "word", "Последовательное изменение в процентах", {
-        essence: "Два изменения подряд в процентах — это последовательное умножение.",
-        focus: "Повышение на $p\\%$ — умножение на $(1 + p/100)$, снижение на $q\\%$ — на $(1 - q/100)$. Перемножь коэффициенты.",
-        attention: "Проценты нельзя складывать: второе изменение берётся от уже изменённой величины.",
+    shodan("ort-percent-two-step", PART_TWO_SECTION, "word", L("Последовательное изменение в процентах", "Пайыз менен удаалаш өзгөрүү"), {
+        essence: L("Два изменения подряд в процентах — это последовательное умножение.", "Пайыз менен катары менен болгон эки өзгөрүү — бул удаалаш көбөйтүү."),
+        focus: L(
+            "Повышение на $p\\%$ — умножение на $(1 + p/100)$, снижение на $q\\%$ — на $(1 - q/100)$. Перемножьте коэффициенты.",
+            "$p\\%$ көтөрүү — $(1 + p/100)$ санына көбөйтүү, $q\\%$ төмөндөтүү — $(1 - q/100)$ санына көбөйтүү. Коэффициенттерди көбөйтүңүз.",
+        ),
+        attention: L(
+            "Проценты нельзя складывать: второе изменение берётся от уже изменённой величины.",
+            "Пайыздарды кошууга болбойт: экинчи өзгөрүү мурунтан өзгөргөн чоңдуктан алынат.",
+        ),
     }, twoStepPercent),
 ];

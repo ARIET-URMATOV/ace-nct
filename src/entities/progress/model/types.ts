@@ -7,8 +7,11 @@ export interface Attempt {
     hintsUsed: number;
     /** Epoch milliseconds. */
     at: number;
-    /** Entrance-test answers count toward mastery but never go to the mistakes notebook. */
-    source?: "practice" | "diagnostic";
+    /**
+     * Entrance-test answers count toward mastery but never go to the mistakes notebook.
+     * Mock-exam answers are made without hints; their mistakes do go to the notebook.
+     */
+    source?: "practice" | "diagnostic" | "exam";
 }
 
 /** A question waiting in the mistakes notebook. */

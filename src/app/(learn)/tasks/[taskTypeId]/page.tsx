@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTaskType, localize } from "@/entities/content";
+import { getTaskType } from "@/entities/content";
 import { TaskPractice } from "@/features/grades/TaskPractice";
+import { getLocalize } from "@/shared/lib/text";
 
 type Props = { params: Promise<{ taskTypeId: string }> };
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
     const type = getTaskType((await params).taskTypeId);
-    return { title: type ? `${localize(type.title)} — AceNCT` : "AceNCT" };
+    const l = await getLocalize();
+    return { title: type ? `${l(type.title)} — AceNCT` : "AceNCT" };
 };
 
 export default async function TaskPage({ params }: Props) {

@@ -153,3 +153,15 @@ describe("formatting", () => {
         }
     });
 });
+
+describe("explanations of wrong comparison answers", () => {
+    it("never call the comparison reversed when the quantities are equal", () => {
+        for (const type of shodanMathTasks.filter((t) => t.category === "comparison")) {
+            for (const seed of SEEDS) {
+                const q = type.generate!(seed) as ChoiceQuestion;
+                if (q.correctOptionId !== "В") continue;
+                for (const o of q.options) expect(o.explanation?.ru ?? "", `${type.id} seed ${seed} option ${o.id}`).not.toMatch(/обратную сторону/);
+            }
+        }
+    });
+});

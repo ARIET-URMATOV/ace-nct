@@ -27,7 +27,7 @@ const secondary = "px-5 py-2.5 rounded-sm border border-graphite text-graphite f
 const input = "w-full min-w-0 px-3 py-2 border border-rule bg-sheet text-lg text-graphite focus:border-graphite";
 
 /** The task text: prompt, condition, ОРТ comparison columns, a data table and a figure note. */
-const Statement = ({ question, promptId }: { question: Question; promptId: string }) => {
+export const Statement = ({ question, promptId }: { question: Question; promptId: string }) => {
     const t = useTranslations("Task");
     const l = useLocalize();
     return (
@@ -80,7 +80,7 @@ const Statement = ({ question, promptId }: { question: Question; promptId: strin
 };
 
 /** After answering: the four-part explanation for exam tasks, or the solution for course questions. */
-const Explanation = ({ question }: { question: Question }) => {
+export const Explanation = ({ question }: { question: Question }) => {
     const t = useTranslations("Task");
     const l = useLocalize();
     const parts: [string, Localized][] = question.intuition

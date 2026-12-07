@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "kyrgyz-review": "bun scripts/kyrgyz-review.ts"
+    "kyrgyz-review": "bun scripts/kyrgyz-review.ts",
+    "db:generate": "drizzle-kit generate",
+    "bank:fipi": "python3 scripts/fipi/fetch.py data/fipi/raw && .venv/bin/python scripts/fipi/parse.py data/fipi/raw data/fipi/bank.json && python3 scripts/fipi/classify.py data/fipi/bank.json data/fipi/part2.json",
+    "bank:verify": "bun scripts/export-variants.ts /tmp/ace-variants.jsonl nidan 50 && .venv/bin/python scripts/verify/verify.py /tmp/ace-variants.jsonl > /dev/null",
+    "bank:build": "bun scripts/build-bank.ts"
   },
   "dependencies": {
     "@heroui/button": "^2.2.31",
@@ -17,8 +21,10 @@
     "@heroui/switch": "^2.2.27",
     "@heroui/system": "2.4.28",
     "@heroui/theme": "2.4.26",
+    "@neondatabase/serverless": "^1.2.2",
     "@tanstack/react-query": "^5.90.21",
     "@xyflow/react": "^13.0.3",
+    "drizzle-orm": "^0.45.4",
     "framer-motion": "^12.35.0",
     "katex": "^0.19.1",
     "lucide-react": "^0.577.0",
@@ -29,11 +35,13 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@tailwindcss/postcss": "^4",
     "@types/katex": "^0.16.8",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",

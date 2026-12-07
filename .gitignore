@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# python (scripts/verify)
+/.venv
+__pycache__/
+
+# ФИПИ bank downloads (scripts/fipi): kept local, imported into the database
+/data/fipi

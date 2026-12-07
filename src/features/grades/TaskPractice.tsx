@@ -76,7 +76,7 @@ export const TaskPractice = ({ taskTypeId }: { taskTypeId: string }) => {
                 </div>
             ) : (
                 <div className="border border-rule bg-sheet p-6 space-y-5">
-                    <p className="leading-relaxed text-graphite">{type.generate ? t("aboutVariants") : t("aboutBank")}</p>
+                    <p className="leading-relaxed text-graphite">{type.generate ? (type.original ? t("aboutVariants") : t("aboutGenerated")) : t("aboutBank")}</p>
                     <button type="button" onClick={start} className={`w-full sm:w-auto ${primary}`}>
                         {type.generate ? t("startVariants") : t("startOne")}
                     </button>

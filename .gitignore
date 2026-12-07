@@ -46,3 +46,4 @@ __pycache__/
 
 # ФИПИ bank downloads (scripts/fipi): kept local, imported into the database
 /data/fipi
+/.pglite

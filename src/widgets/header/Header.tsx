@@ -9,6 +9,7 @@ import logo from "@/../public/acenct-logo.svg"
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { L } from "@/shared/lib/bilingual";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { useAccount } from "@/features/account/AccountProvider";
 
 const navLinks = [
     { href: "/", key: "header.homeTitle" },
@@ -21,6 +22,7 @@ const Header = () => {
     const { handleToggle, dark } = useThemeContext()
     const pathname = usePathname();
     const l = useLocalize();
+    const { user, ready, available, signOut } = useAccount();
 
     const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -60,12 +62,23 @@ const Header = () => {
                     >
                         {dark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
                     </button>
-                    <button type="button" className="max-sm:hidden px-3 py-2 text-[15px] text-graphite hover:text-pen">
-                        {t("buttons.login")}
-                    </button>
-                    <button type="button" className="max-sm:hidden px-4 py-2 rounded-sm text-[15px] font-medium bg-pen text-on-pen hover:opacity-90">
-                        {t("buttons.signUp")}
-                    </button>
+                    {available && (user ? (
+                        <>
+                            <span className="max-sm:hidden px-2 text-[15px] text-pencil" title={user.email}>{user.name}</span>
+                            <button type="button" onClick={() => void signOut()} className="px-3 py-2 text-[15px] text-graphite hover:text-pen">
+                                {l(L("Выйти", "Чыгуу"))}
+                            </button>
+                        </>
+                    ) : ready && (
+                        <>
+                            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="px-3 py-2 text-[15px] text-graphite hover:text-pen">
+                                {t("buttons.login")}
+                            </Link>
+                            <Link href={`/signup?next=${encodeURIComponent(pathname)}`} className="max-sm:hidden px-4 py-2 rounded-sm text-[15px] font-medium bg-pen text-on-pen hover:opacity-90">
+                                {t("buttons.signUp")}
+                            </Link>
+                        </>
+                    ))}
                 </div>
             </div>
         </header>

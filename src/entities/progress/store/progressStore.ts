@@ -49,6 +49,21 @@ const commit = (next: ProgressState) => {
 
 export const saveAttempt = (attempt: Attempt) => commit(recordAttempt(getSnapshot(), attempt));
 
+/** The progress in this browser right now. */
+export const getProgress = () => getSnapshot();
+
+/** Replaces the progress with a merged copy from the account. */
+export const replaceProgress = (next: ProgressState) => commit(next);
+
+/** Forgets the progress in this browser (after signing out on a shared computer). */
+export const clearProgress = () => commit(emptyProgress());
+
+/** Calls `listener` after every change made in this tab. */
+export const onProgressChange = (listener: () => void) => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+};
+
 /** `null` clears the exam date. */
 export const setExamDate = (examDate: string | null) =>
     commit({ ...getSnapshot(), examDate: examDate ?? undefined });

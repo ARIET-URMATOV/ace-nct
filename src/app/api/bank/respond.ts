@@ -8,7 +8,7 @@ const CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
 export const respond = async (query: (db: BankDb) => Promise<unknown>) => {
     if (!hasDb()) return Response.json({ error: "The database is not configured: set DATABASE_URL." }, { status: 503 });
     try {
-        const data = await query(getDb() as unknown as BankDb);
+        const data = await query(await getDb());
         if (data === undefined) return Response.json({ error: "Not found." }, { status: 404 });
         return Response.json(data, { headers: { "Cache-Control": CACHE } });
     } catch (error) {

@@ -4,6 +4,7 @@ import { HeroUIProvider } from "@heroui/system";
 import "./styles/globals.css";
 import NextIntlProvider from "./providers/NextIntlProvider";
 import { ThemeProvider } from "./providers/ThemeProvider";
+import { AccountProvider } from "@/features/account/AccountProvider";
 import { getLocale } from "next-intl/server";
 
 const golos = Golos_Text({
@@ -89,7 +90,7 @@ export default async function RootLayout({
         <HeroUIProvider>
           <NextIntlProvider>
             <ThemeProvider>
-              {children}
+              <AccountProvider>{children}</AccountProvider>
             </ThemeProvider>
           </NextIntlProvider>
         </HeroUIProvider>

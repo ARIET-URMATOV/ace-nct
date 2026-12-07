@@ -62,3 +62,41 @@ export const tasks = pgTable("tasks", {
     verifiedBy: text("verified_by").notNull(),
     verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
 }, (t) => [index("tasks_task_type").on(t.taskTypeId)]);
+
+/*
+ * Accounts. Passwords are stored only as scrypt hashes; a session cookie holds a random
+ * token, and the database keeps only its SHA-256, so a leaked table cannot be replayed.
+ */
+
+export const users = pgTable("users", {
+    id: text("id").primaryKey(),
+    /** Lower-cased. */
+    email: text("email").notNull().unique(),
+    name: text("name").notNull(),
+    /** "scrypt$N$r$p$salt$hash", base64 parts. */
+    passwordHash: text("password_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+});
+
+export const sessions = pgTable("sessions", {
+    /** SHA-256 of the cookie token, hex. */
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (t) => [index("sessions_user").on(t.userId)]);
+
+/** Failed sign-ins per email, for a short lockout after too many. */
+export const loginAttempts = pgTable("login_attempts", {
+    email: text("email").primaryKey(),
+    failures: integer("failures").notNull(),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});
+
+/** A student's progress: the same structure the site keeps in the browser. */
+export const progress = pgTable("progress", {
+    userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+    data: jsonb("data").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});

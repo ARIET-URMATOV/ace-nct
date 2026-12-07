@@ -10,6 +10,10 @@ bank for the API and for what comes next (accounts, progress on the server).
 | `task_types` | every task type of every rank, as defined in the code |
 | `tasks` | the bank task of each type and generated variants; a Nidan variant is stored only after `scripts/verify` re-solved it with sympy and got the generator's answer |
 | `source_tasks` | ФИПИ part 2 tasks the types are modelled on, internal reference only |
+| `users` | accounts: email (lower-cased), name, scrypt password hash |
+| `sessions` | SHA-256 of each session token (the cookie holds the token itself), 30-day expiry |
+| `login_attempts` | failed sign-ins per email: five in a row lock the email for 15 minutes |
+| `progress` | each student's progress, the same structure the site keeps in the browser |
 
 ## Set up once
 
@@ -31,7 +35,27 @@ bank for the API and for what comes next (accounts, progress on the server).
    bun bank:build   # --variants 30 by default
    ```
 
-To try it without Neon: `PGLITE_DIR=.pglite bun bank:build` writes to a local PGlite folder.
+To try it without Neon: `PGLITE_DIR=.pglite bun bank:build` writes to a local PGlite folder, and
+`PGLITE_DIR=.pglite bun dev` runs the site with accounts on that folder (development only; never
+used in production).
+
+## Accounts
+
+Email and password, no paid services: passwords are hashed with scrypt, the session cookie is
+httpOnly, `SameSite=Lax` and `Secure` in production, and every request that changes something must
+come from the site's own origin. Progress made before signing up is merged into the account; after
+that, changes are saved a few seconds after they happen. Two devices are merged by replaying all
+answers in time order, so nothing is lost. Signing out clears the progress from that browser
+(it stays in the account).
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/auth/signup` | `{name, email, password}` → creates the account and signs in |
+| `POST /api/auth/login` | `{email, password}` → signs in; 429 while the email is locked |
+| `POST /api/auth/logout` | ends the session |
+| `GET /api/auth/me` | the signed-in student, or `null` |
+| `GET /api/progress` | the saved progress |
+| `PUT /api/progress` | merges the browser's progress into the saved one, returns the result |
 
 ## API
 

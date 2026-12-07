@@ -1,4 +1,4 @@
-import type { AnswerField, AnswerMistake, Localized, Question, QuestionOption } from "../../model/types";
+import type { AnswerField, AnswerMistake, Localized, Problem, Question, QuestionOption } from "../../model/types";
 import { pick, type Rng } from "../random";
 
 /**
@@ -117,6 +117,8 @@ export interface TaskSpec {
     figure?: Localized;
     intuition: IntuitionText;
     answer: Answer;
+    /** The statement as data, re-solved by scripts/verify. */
+    problem?: Problem;
 }
 
 /** One number field. */
@@ -138,6 +140,7 @@ export const task = (spec: TaskSpec): Question => {
         hints: [essence, focus, attention],
         solution,
         intuition: { essence, focus, attention },
+        ...(spec.problem ? { problem: spec.problem } : {}),
     };
     const a = spec.answer;
     switch (a.kind) {

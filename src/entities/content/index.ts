@@ -2,7 +2,7 @@ import { grades } from "./data/grades";
 import { mathQuestions, mathSkills, mathSubject } from "./data/math";
 import { tsoomoTaskTypes } from "./data/tsoomoBank";
 import { tsoomoGenerators } from "./generators/tsoomo";
-import { nidanMathTasks } from "./generators/nidanMath";
+import { nidanTasks } from "./generators/nidan";
 import { shodanMathTasks } from "./generators/shodanMath";
 import type { ChoiceQuestion, GradeId, Question, Skill, Subject, TaskType } from "./model/types";
 
@@ -17,7 +17,7 @@ const questions: ChoiceQuestion[] = [...mathQuestions];
 const taskTypes: TaskType[] = [
     ...tsoomoTaskTypes.map((t) => (tsoomoGenerators[t.id] ? { ...t, generate: tsoomoGenerators[t.id](t.id) } : t)),
     ...shodanMathTasks,
-    ...nidanMathTasks,
+    ...nidanTasks,
 ];
 
 export const getSubjects = () => subjects;

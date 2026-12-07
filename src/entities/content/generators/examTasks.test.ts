@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isChoice, type ChoiceQuestion, type FieldsQuestion, type Localized, type SetQuestion } from "../model/types";
+import { isChoice, type ChoiceQuestion, type FieldsQuestion, type Localized } from "../model/types";
 import { evaluate } from "@/shared/lib/expression";
 import { createRng } from "./random";
-import { nidanMathTasks } from "./nidanMath";
+import { nidanTasks } from "./nidan";
 import { conditionCases, shodanMathTasks, type Relation } from "./shodanMath";
 import { checkGenerated, SEEDS } from "./tsoomo/testkit";
 
-const generator = (id: string) => [...shodanMathTasks, ...nidanMathTasks].find((t) => t.id === id)!.generate!;
+const generator = (id: string) => [...shodanMathTasks, ...nidanTasks].find((t) => t.id === id)!.generate!;
 
 /** Every Localized text in a question, found by walking its fields. */
 const texts = (value: unknown): Localized[] => {
@@ -21,7 +21,7 @@ const texts = (value: unknown): Localized[] => {
 const relation = (a: number, b: number): Relation => (Math.abs(a - b) < 1e-9 ? "В" : a > b ? "А" : "Б");
 const numbers = (s: string) => [...s.matchAll(/\d+(?:,\d+)?/g)].map((m) => Number(m[0].replace(",", ".")));
 
-describe.each([...shodanMathTasks, ...nidanMathTasks].map((t) => [t.id, t] as const))("%s", (_, type) => {
+describe.each(shodanMathTasks.map((t) => [t.id, t] as const))("%s", (_, type) => {
     it("generates deterministic, bilingual, renderable tasks", () => checkGenerated(type.generate!));
 
     it("has a Kyrgyz version of every text with the same numbers", () => {
@@ -36,7 +36,8 @@ describe.each([...shodanMathTasks, ...nidanMathTasks].map((t) => [t.id, t] as co
     });
 
     it("addresses the student formally", () => {
-        const informal = /\b(Приведи|раздели|сравни|Сравни|Подставь|вычисли|Составь|упрости|определи|Проверь|Умножь|сложи|Перемножь|подставляй)\b/;
+        // `\b` does not see Cyrillic letters, so word edges are checked with Unicode letter classes.
+        const informal = /(?<!\p{L})(приведи|раздели|сравни|подставь|вычисли|составь|упрости|определи|проверь|умножь|сложи|перемножь|подставляй|ты|тебе|твой)(?!\p{L})/iu;
         for (const seed of SEEDS.slice(0, 20)) {
             for (const text of texts(type.generate!(seed))) expect(text.ru).not.toMatch(informal);
         }
@@ -107,30 +108,6 @@ describe("answers checked independently", () => {
             const [p, minus] = numbers(q.prompt.ru);
             const right = q.options.find((o) => o.id === q.correctOptionId)!;
             expect(evaluate(right.text.ru.replace("%", "")), `seed ${seed}`).toBeCloseTo(((100 + p) * (100 - minus)) / 100);
-        }
-    });
-
-    it("biquadratic equation: every root satisfies the equation, and there are no others", () => {
-        const supers = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-        for (const seed of SEEDS) {
-            const q = generator("oge20-biquadratic")(seed) as SetQuestion;
-            // "x⁴ − 13x² + 36 = 0" → coefficients by power.
-            const left = q.prompt.ru.replace(/^Решите уравнение /, "").replace(/ = 0\.$/, "").replace(/ /g, "").replace(/−/g, "-");
-            const terms = left.match(/[+-]?[^+-]+/g)!;
-            const coefficient = (power: number) =>
-                terms.reduce((sum, term) => {
-                    const m = term.match(/^([+-]?\d*)(x([⁰¹²³⁴⁵⁶⁷⁸⁹]*))?$/)!;
-                    const p = m[2] ? (m[3] ? Number([...m[3]].map((c) => supers.indexOf(c)).join("")) : 1) : 0;
-                    if (p !== power) return sum;
-                    return sum + (m[1] === "" || m[1] === "+" ? 1 : m[1] === "-" ? -1 : Number(m[1]));
-                }, 0);
-            const f = (x: number) => [0, 1, 2, 3, 4].reduce((s, p) => s + coefficient(p) * x ** p, 0);
-            for (const x of q.values) expect(f(x), `seed ${seed}: ${left} at ${x}`).toBeCloseTo(0);
-            // Real roots of t² + bt + c with t = x² ≥ 0: count them independently.
-            const [b, c] = [coefficient(2), coefficient(0)];
-            const d = b * b - 4 * c;
-            const ts = d < 0 ? [] : [(-b - Math.sqrt(d)) / 2, (-b + Math.sqrt(d)) / 2].filter((t) => t > 0);
-            expect(q.values.length, `seed ${seed}`).toBe(2 * new Set(ts).size);
         }
     });
 

@@ -59,6 +59,18 @@ interface QuestionBase {
     hints: Localized[];
     solution: Localized;
     intuition?: Intuition;
+    /** The statement as data for the independent solver (scripts/verify); never shown. */
+    problem?: Problem;
+}
+
+/**
+ * A task statement as plain data: which solver re-solves it and with what numbers.
+ * For a choice question, `choices` holds each option as a sympy expression, in the order of the options.
+ */
+export interface Problem {
+    solver: string;
+    choices?: string[];
+    [key: string]: unknown;
 }
 
 /** Multiple choice. With `columns` it is an ОРТ-style comparison of two quantities. */
@@ -143,6 +155,8 @@ export interface TaskType {
     category: CategoryId;
     /** The task's own topic within the group, e.g. "Время, часы". */
     title: Localized;
+    /** The exam task it trains, e.g. ОГЭ task 21. */
+    exam?: { id: "oge" | "ege"; number: number };
     /** The task as it appears in the bank. */
     original?: Question;
     generate?: (seed: number) => Question;

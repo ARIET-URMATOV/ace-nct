@@ -7,6 +7,12 @@ import { getSkillMastery } from "@/entities/progress";
 import { useProgress } from "@/entities/progress/store/progressStore";
 import { MasteryBadge } from "@/entities/progress/ui/MasteryBadge";
 import { useLocalize } from "@/shared/hooks/useLocalize";
+import { L } from "@/shared/lib/bilingual";
+
+const examName = {
+    oge: L("ОГЭ", "ОГЭ"),
+    ege: L("ЕГЭ профильного уровня", "Профилдик ЕГЭ"),
+} as const;
 
 /** Task types of a grade, grouped by topic, with the student's level on each. */
 export const TaskTypeList = ({ subjectId, gradeId }: { subjectId: string; gradeId: GradeId }) => {
@@ -38,7 +44,14 @@ export const TaskTypeList = ({ subjectId, gradeId }: { subjectId: string; gradeI
                                     className="group grid grid-cols-[40px_1fr] sm:grid-cols-[48px_1fr_150px_150px] gap-x-4 gap-y-1 py-3.5 hover:bg-paper"
                                 >
                                     <span className="text-pencil tabular-nums sm:pl-1">{number || i + 1}</span>
-                                    <span className="text-graphite font-medium group-hover:text-pen group-hover:underline underline-offset-4">{l(type.title)}</span>
+                                    <span>
+                                        <span className="text-graphite font-medium group-hover:text-pen group-hover:underline underline-offset-4">{l(type.title)}</span>
+                                        {type.exam && (
+                                            <span className="block text-sm text-pencil">
+                                                {l(L(`${examName[type.exam.id].ru}, задание ${type.exam.number}`, `${examName[type.exam.id].ky}, ${type.exam.number}-тапшырма`))}
+                                            </span>
+                                        )}
+                                    </span>
                                     <span className={`col-start-2 sm:col-start-auto text-sm ${type.generate ? "text-pen" : "text-pencil"}`}>
                                         {type.generate ? t("variants") : t("bankOnly")}
                                     </span>

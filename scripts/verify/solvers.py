@@ -12,5 +12,6 @@ from solvers_oge21 import SOLVERS as OGE21
 from solvers_oge23 import SOLVERS as OGE23
 from solvers_oge24 import SOLVERS as OGE24
 from solvers_oge25 import SOLVERS as OGE25
+from solvers_sandan import SOLVERS as SANDAN
 
-SOLVERS = {**OGE21, **ALGEBRA, **GRAPH, **OGE23, **OGE24, **OGE25, **EGE16, **EGE13, **EGE15, **EGE18, **EGE14, **EGE17, **EGE19}
+SOLVERS = {**OGE21, **ALGEBRA, **GRAPH, **OGE23, **OGE24, **OGE25, **EGE16, **EGE13, **EGE15, **EGE18, **EGE14, **EGE17, **EGE19, **SANDAN}

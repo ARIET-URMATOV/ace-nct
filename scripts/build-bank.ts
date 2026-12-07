@@ -88,7 +88,7 @@ const main = async () => {
         gradeId: t.gradeId,
         category: t.category,
         title: t.title,
-        exam: t.exam?.id ?? (t.gradeId === "shodan" ? (t.id.startsWith("ort") ? "ort" : "olympiad") : null),
+        exam: t.exam?.id ?? (t.gradeId === "shodan" ? (t.id.startsWith("ort") ? "ort" : "olympiad") : t.gradeId === "sandan" ? "olympiad" : null),
         examNumber: t.exam?.number ?? null,
         position,
         updatedAt: now,

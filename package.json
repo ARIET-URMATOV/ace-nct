@@ -11,7 +11,7 @@
     "kyrgyz-review": "bun scripts/kyrgyz-review.ts",
     "db:generate": "drizzle-kit generate",
     "bank:fipi": "python3 scripts/fipi/fetch.py data/fipi/raw && .venv/bin/python scripts/fipi/parse.py data/fipi/raw data/fipi/bank.json && python3 scripts/fipi/classify.py data/fipi/bank.json data/fipi/part2.json",
-    "bank:verify": "bun scripts/export-variants.ts /tmp/ace-variants.jsonl nidan 50 && .venv/bin/python scripts/verify/verify.py /tmp/ace-variants.jsonl > /dev/null",
+    "bank:verify": "bun scripts/export-variants.ts /tmp/ace-variants.jsonl nidan 50 && .venv/bin/python scripts/verify/verify.py /tmp/ace-variants.jsonl > /dev/null && bun scripts/export-variants.ts /tmp/ace-sandan.jsonl sandan 50 && .venv/bin/python scripts/verify/verify.py /tmp/ace-sandan.jsonl > /dev/null",
     "bank:build": "bun scripts/build-bank.ts"
   },
   "dependencies": {

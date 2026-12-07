@@ -1,8 +1,8 @@
 import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { emptyProgress, mergeProgress, parseProgress, type ProgressState } from "@/entities/progress";
 import type { BankDb } from "@/entities/bank/queries";
-import { loginAttempts, progress, sessions, users } from "@/shared/db/schema";
+import { progress, rateLimits, sessions, users } from "@/shared/db/schema";
 
 /**
  * Accounts on the server: sign-up, sign-in, sessions and saved progress.
@@ -10,8 +10,38 @@ import { loginAttempts, progress, sessions, users } from "@/shared/db/schema";
  */
 
 export const SESSION_DAYS = 30;
-const MAX_FAILURES = 5;
-const LOCK_MINUTES = 15;
+
+/**
+ * Limits per window. Sign-in is counted per email *and* IP, so a stranger who types wrong
+ * passwords for someone's email only blocks themselves; a looser per-IP limit stops guessing
+ * across many emails. Sign-up is limited per IP, so emails cannot be checked in bulk.
+ */
+export const LIMITS = {
+    login: { hits: 5, minutes: 15 },
+    loginIp: { hits: 50, minutes: 15 },
+    signup: { hits: 10, minutes: 60 },
+};
+
+/**
+ * Counts one more hit for `key` atomically and tells whether it is over the limit.
+ * The window restarts when the previous one has passed.
+ */
+export const hit = async (db: BankDb, key: string, limit: { hits: number; minutes: number }, now = new Date()) => {
+    const windowEdge = new Date(now.getTime() - limit.minutes * 60 * 1000);
+    const [row] = await db.insert(rateLimits).values({ key, hits: 1, windowStart: now })
+        .onConflictDoUpdate({
+            target: rateLimits.key,
+            set: {
+                hits: sql`case when ${rateLimits.windowStart} <= ${windowEdge} then 1 else ${rateLimits.hits} + 1 end`,
+                windowStart: sql`case when ${rateLimits.windowStart} <= ${windowEdge} then ${now} else ${rateLimits.windowStart} end`,
+            },
+        })
+        .returning({ hits: rateLimits.hits, windowStart: rateLimits.windowStart });
+    const until = new Date(new Date(row.windowStart).getTime() + limit.minutes * 60 * 1000);
+    return { blocked: row.hits > limit.hits, until };
+};
+
+const forget = (db: BankDb, key: string) => db.delete(rateLimits).where(eq(rateLimits.key, key));
 
 /* ───────────── Passwords: scrypt with a random salt ───────────── */
 
@@ -89,9 +119,11 @@ const pruneSessions = (db: BankDb, now: Date) => db.delete(sessions).where(lt(se
 
 /* ───────────── Sign-up and sign-in ───────────── */
 
-export const signUp = async (db: BankDb, input: { email?: unknown; password?: unknown; name?: unknown }, now = new Date()) => {
+export const signUp = async (db: BankDb, input: { email?: unknown; password?: unknown; name?: unknown }, ip = "unknown", now = new Date()) => {
     const error = validateSignUp(input);
     if (error) return { error } as const;
+    const limited = await hit(db, `signup:${ip}`, LIMITS.signup, now);
+    if (limited.blocked) return { error: "locked", until: limited.until } as const;
     const email = normaliseEmail(input.email);
     const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
     if (existing) return { error: "email-taken" } as const;
@@ -105,26 +137,22 @@ export const signUp = async (db: BankDb, input: { email?: unknown; password?: un
     return { user: { id: user.id, email, name: user.name } } as const;
 };
 
-export const signIn = async (db: BankDb, input: { email?: unknown; password?: unknown }, now = new Date()) => {
+export const signIn = async (db: BankDb, input: { email?: unknown; password?: unknown }, ip = "unknown", now = new Date()) => {
     const email = normaliseEmail(input.email);
     const password = typeof input.password === "string" ? input.password : "";
     if (!email || !password || password.length > 200) return { error: "wrong-credentials" } as const;
 
-    const [attempts] = await db.select().from(loginAttempts).where(eq(loginAttempts.email, email));
-    if (attempts?.lockedUntil && attempts.lockedUntil > now) return { error: "locked", until: attempts.lockedUntil } as const;
+    // Every attempt is counted before the password is checked, so parallel guesses cannot exceed the limit.
+    const key = `login:${email}|${ip}`;
+    const [perEmail, perIp] = await Promise.all([hit(db, key, LIMITS.login, now), hit(db, `login-ip:${ip}`, LIMITS.loginIp, now)]);
+    if (perEmail.blocked || perIp.blocked) return { error: "locked", until: perEmail.blocked ? perEmail.until : perIp.until } as const;
 
     const [user] = await db.select().from(users).where(eq(users.email, email));
     dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
     const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash)) && Boolean(user);
+    if (!ok) return { error: "wrong-credentials" } as const;
 
-    if (!ok) {
-        const failures = (attempts && (!attempts.lockedUntil || attempts.lockedUntil <= now) ? attempts.failures : 0) + 1;
-        const lockedUntil = failures >= MAX_FAILURES ? new Date(now.getTime() + LOCK_MINUTES * 60 * 1000) : null;
-        await db.insert(loginAttempts).values({ email, failures: lockedUntil ? 0 : failures, lockedUntil, updatedAt: now })
-            .onConflictDoUpdate({ target: loginAttempts.email, set: { failures: lockedUntil ? 0 : failures, lockedUntil, updatedAt: now } });
-        return { error: lockedUntil ? "locked" : "wrong-credentials", until: lockedUntil ?? undefined } as const;
-    }
-    if (attempts) await db.delete(loginAttempts).where(eq(loginAttempts.email, email));
+    await forget(db, key);
     await pruneSessions(db, now);
     return { user: { id: user!.id, email: user!.email, name: user!.name } } as const;
 };

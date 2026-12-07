@@ -52,14 +52,42 @@ describe("sign-up and sign-in", () => {
         expect(await signIn(db, { email: "nobody@example.kg", password: "wrong" })).toMatchObject({ error: "wrong-credentials" });
     });
 
-    it("locks the email for a while after five wrong passwords, even for the right one", async () => {
+    it("locks this email from this IP after five wrong passwords, even for the right one", async () => {
         await signUp(db, student);
         const now = new Date("2026-12-01T10:00:00Z");
-        for (let i = 0; i < 4; i++) expect((await signIn(db, { email: student.email, password: "nope" }, now)).error).toBe("wrong-credentials");
-        expect((await signIn(db, { email: student.email, password: "nope" }, now)).error).toBe("locked");
-        expect((await signIn(db, { email: student.email, password: "correct horse" }, now)).error).toBe("locked");
+        for (let i = 0; i < 5; i++) expect((await signIn(db, { email: student.email, password: "nope" }, "1.1.1.1", now)).error).toBe("wrong-credentials");
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "1.1.1.1", now)).error).toBe("locked");
         const later = new Date(now.getTime() + 16 * 60 * 1000);
-        expect((await signIn(db, { email: student.email, password: "correct horse" }, later)).user).toBeTruthy();
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "1.1.1.1", later)).user).toBeTruthy();
+    });
+
+    it("does not let a stranger lock someone else out: the student's own IP still signs in", async () => {
+        await signUp(db, student);
+        const now = new Date("2026-12-01T10:00:00Z");
+        for (let i = 0; i < 8; i++) await signIn(db, { email: student.email, password: "guess" + i }, "6.6.6.6", now);
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "2.2.2.2", now)).user).toBeTruthy();
+    });
+
+    it("counts parallel guesses atomically: 20 at once cannot get past the limit", async () => {
+        await signUp(db, student);
+        const now = new Date("2026-12-01T10:00:00Z");
+        const results = await Promise.all(Array.from({ length: 20 }, (_, i) => signIn(db, { email: student.email, password: "par" + i }, "3.3.3.3", now)));
+        expect(results.filter((r) => r.error === "wrong-credentials")).toHaveLength(5);
+        expect(results.filter((r) => r.error === "locked")).toHaveLength(15);
+    });
+
+    it("limits guessing across many emails from one IP", async () => {
+        const now = new Date("2026-12-01T10:00:00Z");
+        for (let i = 0; i < 50; i++) await signIn(db, { email: `user${i}@example.kg`, password: "x" }, "4.4.4.4", now);
+        expect((await signIn(db, { email: "other@example.kg", password: "x" }, "4.4.4.4", now)).error).toBe("locked");
+        expect((await signIn(db, { email: "other@example.kg", password: "x" }, "5.5.5.5", now)).error).toBe("wrong-credentials");
+    });
+
+    it("limits sign-ups per IP, so emails cannot be checked in bulk", async () => {
+        const now = new Date("2026-12-01T10:00:00Z");
+        for (let i = 0; i < 10; i++) expect((await signUp(db, { ...student, email: `s${i}@example.kg` }, "7.7.7.7", now)).user).toBeTruthy();
+        expect((await signUp(db, { ...student, email: "s99@example.kg" }, "7.7.7.7", now)).error).toBe("locked");
+        expect((await signUp(db, { ...student, email: "s99@example.kg" }, "8.8.8.8", now)).user).toBeTruthy();
     });
 });
 

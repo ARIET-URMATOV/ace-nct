@@ -86,12 +86,14 @@ export const sessions = pgTable("sessions", {
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 }, (t) => [index("sessions_user").on(t.userId)]);
 
-/** Failed sign-ins per email, for a short lockout after too many. */
-export const loginAttempts = pgTable("login_attempts", {
-    email: text("email").primaryKey(),
-    failures: integer("failures").notNull(),
-    lockedUntil: timestamp("locked_until", { withTimezone: true }),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+/**
+ * Rate limits: a counter per key ("login:<email>|<ip>", "login-ip:<ip>", "signup:<ip>") in a fixed
+ * window. Counted atomically in the database, so parallel requests cannot slip past the limit.
+ */
+export const rateLimits = pgTable("rate_limits", {
+    key: text("key").primaryKey(),
+    hits: integer("hits").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
 });
 
 /** A student's progress: the same structure the site keeps in the browser. */

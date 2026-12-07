@@ -40,6 +40,13 @@ export const sameOrigin = (request: Request) => {
     }
 };
 
+/**
+ * The client's IP for rate limits. On Vercel, x-real-ip and x-forwarded-for are set by the
+ * platform (an incoming x-forwarded-for is overwritten), so they cannot be forged by the client.
+ */
+export const clientIp = (request: Request) =>
+    request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+
 /** The request body as JSON, refusing anything larger than `limit` bytes. */
 export const readJson = async (request: Request, limit = 4_000_000): Promise<unknown> => {
     const length = Number(request.headers.get("content-length") ?? 0);

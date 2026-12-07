@@ -1,5 +1,5 @@
 import { createSession, signIn } from "@/entities/account/server";
-import { json, readJson, sameOrigin, setSessionCookie, withDb } from "../../account";
+import { clientIp, json, readJson, sameOrigin, setSessionCookie, withDb } from "../../account";
 
 /** POST /api/auth/login {email, password} — signs in; 429 while the email is locked. */
 export const POST = async (request: Request) => {
@@ -7,7 +7,7 @@ export const POST = async (request: Request) => {
     const body = (await readJson(request, 10_000)) as Record<string, unknown> | undefined;
     if (!body || typeof body !== "object") return json({ error: "bad-request" }, 400);
     return withDb(async (db) => {
-        const result = await signIn(db, body);
+        const result = await signIn(db, body, clientIp(request));
         if (result.error) {
             const until = "until" in result && result.until ? result.until.toISOString() : undefined;
             return json({ error: result.error, until }, result.error === "locked" ? 429 : 401);

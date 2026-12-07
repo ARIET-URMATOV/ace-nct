@@ -1,3 +1,4 @@
+import { rateLimits } from "@/shared/db/schema";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
@@ -81,6 +82,27 @@ describe("sign-up and sign-in", () => {
         for (let i = 0; i < 50; i++) await signIn(db, { email: `user${i}@example.kg`, password: "x" }, "4.4.4.4", now);
         expect((await signIn(db, { email: "other@example.kg", password: "x" }, "4.4.4.4", now)).error).toBe("locked");
         expect((await signIn(db, { email: "other@example.kg", password: "x" }, "5.5.5.5", now)).error).toBe("wrong-credentials");
+    });
+
+    it("limits one account across many IPs, but higher than per IP", async () => {
+        await signUp(db, student);
+        const now = new Date("2026-12-01T10:00:00Z");
+        for (let i = 0; i < 30; i++) await signIn(db, { email: student.email, password: "x" + i }, `10.0.0.${i}`, now);
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "10.0.1.1", now)).error).toBe("locked");
+        const later = new Date(now.getTime() + 61 * 60 * 1000);
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "10.0.1.1", later)).user).toBeTruthy();
+    });
+
+    it("writes no rows for malformed emails or from a blocked IP, and prunes old ones", async () => {
+        const now = new Date("2026-12-01T10:00:00Z");
+        await signIn(db, { email: "not-an-email", password: "x" }, "9.9.9.9", now);
+        expect(await db.select().from(rateLimits)).toHaveLength(0);
+        for (let i = 0; i < 60; i++) await signIn(db, { email: `u${i}@example.kg`, password: "x" }, "9.9.9.9", now);
+        // 50 allowed attempts write a per-email and a per-account row each; the 10 blocked ones write none.
+        expect(await db.select().from(rateLimits)).toHaveLength(1 + 50 * 2);
+        await signUp(db, student);
+        await signIn(db, { email: student.email, password: "correct horse" }, "1.2.3.4", new Date(now.getTime() + 2 * 60 * 60 * 1000));
+        expect((await db.select().from(rateLimits)).every((r) => r.key.startsWith("signup:") || r.key.includes("1.2.3.4") || r.key.startsWith("login-account:" + student.email.toLowerCase()))).toBe(true);
     });
 
     it("limits sign-ups per IP, so emails cannot be checked in bulk", async () => {

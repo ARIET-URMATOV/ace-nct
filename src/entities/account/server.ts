@@ -19,8 +19,12 @@ export const SESSION_DAYS = 30;
 export const LIMITS = {
     login: { hits: 5, minutes: 15 },
     loginIp: { hits: 50, minutes: 15 },
+    /** Across all IPs, against guessing one password from many addresses; high, so a stranger cannot easily lock a student out. */
+    loginAccount: { hits: 30, minutes: 60 },
     signup: { hits: 10, minutes: 60 },
 };
+
+const LONGEST_WINDOW = Math.max(...Object.values(LIMITS).map((l) => l.minutes));
 
 /**
  * Counts one more hit for `key` atomically and tells whether it is over the limit.
@@ -42,6 +46,10 @@ export const hit = async (db: BankDb, key: string, limit: { hits: number; minute
 };
 
 const forget = (db: BankDb, key: string) => db.delete(rateLimits).where(eq(rateLimits.key, key));
+
+/** Counters whose window has passed are removed now and then, on sign-in, so the table stays small. */
+const pruneLimits = (db: BankDb, now: Date) =>
+    db.delete(rateLimits).where(lt(rateLimits.windowStart, new Date(now.getTime() - LONGEST_WINDOW * 60 * 1000)));
 
 /* ───────────── Passwords: scrypt with a random salt ───────────── */
 
@@ -140,12 +148,15 @@ export const signUp = async (db: BankDb, input: { email?: unknown; password?: un
 export const signIn = async (db: BankDb, input: { email?: unknown; password?: unknown }, ip = "unknown", now = new Date()) => {
     const email = normaliseEmail(input.email);
     const password = typeof input.password === "string" ? input.password : "";
-    if (!email || !password || password.length > 200) return { error: "wrong-credentials" } as const;
+    if (!EMAIL.test(email) || email.length > 254 || !password || password.length > 200) return { error: "wrong-credentials" } as const;
 
     // Every attempt is counted before the password is checked, so parallel guesses cannot exceed the limit.
+    // The IP is checked first: a blocked IP writes no rows for new emails.
+    const perIp = await hit(db, `login-ip:${ip}`, LIMITS.loginIp, now);
+    if (perIp.blocked) return { error: "locked", until: perIp.until } as const;
     const key = `login:${email}|${ip}`;
-    const [perEmail, perIp] = await Promise.all([hit(db, key, LIMITS.login, now), hit(db, `login-ip:${ip}`, LIMITS.loginIp, now)]);
-    if (perEmail.blocked || perIp.blocked) return { error: "locked", until: perEmail.blocked ? perEmail.until : perIp.until } as const;
+    const [perEmail, perAccount] = await Promise.all([hit(db, key, LIMITS.login, now), hit(db, `login-account:${email}`, LIMITS.loginAccount, now)]);
+    if (perEmail.blocked || perAccount.blocked) return { error: "locked", until: perEmail.blocked ? perEmail.until : perAccount.until } as const;
 
     const [user] = await db.select().from(users).where(eq(users.email, email));
     dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
@@ -153,7 +164,7 @@ export const signIn = async (db: BankDb, input: { email?: unknown; password?: un
     if (!ok) return { error: "wrong-credentials" } as const;
 
     await forget(db, key);
-    await pruneSessions(db, now);
+    await Promise.all([pruneSessions(db, now), pruneLimits(db, now)]);
     return { user: { id: user!.id, email: user!.email, name: user!.name } } as const;
 };
 

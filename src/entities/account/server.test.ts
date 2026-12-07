@@ -100,6 +100,10 @@ describe("sign-up and sign-in", () => {
         for (let i = 0; i < 40; i++) await signIn(db, { email: student.email, password: "x" + i }, `10.0.0.${i}`, now);
         expect((await signIn(db, { email: student.email, password: "correct horse" }, "10.0.1.1", now)).error).toBe("locked");
         expect((await signIn(db, { email: student.email, password: "correct horse" }, "77.1.1.1", now)).user).toBeTruthy();
+        // After 30 days without signing in, the IP is no longer exempt.
+        const later = new Date(now.getTime() + 31 * 24 * 60 * 60 * 1000);
+        for (let i = 0; i < 31; i++) await signIn(db, { email: student.email, password: "y" + i }, `10.1.0.${i}`, later);
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "77.1.1.1", later)).error).toBe("locked");
     });
 
     it("does not count attempts already blocked per email and IP toward the account", async () => {

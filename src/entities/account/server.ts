@@ -24,6 +24,8 @@ export const LIMITS = {
     signup: { hits: 10, minutes: 60 },
 };
 
+const KNOWN_IP_DAYS = 30;
+
 const LONGEST_WINDOW = Math.max(...Object.values(LIMITS).map((l) => l.minutes));
 
 /**
@@ -158,10 +160,11 @@ export const signIn = async (db: BankDb, input: { email?: unknown; password?: un
     const perEmail = await hit(db, key, LIMITS.login, now);
     if (perEmail.blocked) return { error: "locked", until: perEmail.until } as const;
 
-    // The account-wide limit skips IPs the student has signed in from before.
+    // The account-wide limit skips IPs the student signed in from in the last 30 days; those still
+    // have the per-email+IP and per-IP limits above. An unknown IP never gets the exemption.
     const [user] = await db.select().from(users).where(eq(users.email, email));
-    const known = user && (await db.select({ u: knownIps.userId }).from(knownIps)
-        .where(and(eq(knownIps.userId, user.id), eq(knownIps.ipHash, sha256(ip))))).length > 0;
+    const known = Boolean(user) && ip !== "unknown" && (await db.select({ u: knownIps.userId }).from(knownIps)
+        .where(and(eq(knownIps.userId, user.id), eq(knownIps.ipHash, sha256(ip)), gt(knownIps.lastSeen, new Date(now.getTime() - KNOWN_IP_DAYS * 24 * 60 * 60 * 1000))))).length > 0;
     if (!known) {
         const perAccount = await hit(db, `login-account:${email}`, LIMITS.loginAccount, now);
         if (perAccount.blocked) return { error: "locked", until: perAccount.until } as const;

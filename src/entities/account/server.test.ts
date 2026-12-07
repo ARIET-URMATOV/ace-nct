@@ -93,6 +93,22 @@ describe("sign-up and sign-in", () => {
         expect((await signIn(db, { email: student.email, password: "correct horse" }, "10.0.1.1", later)).user).toBeTruthy();
     });
 
+    it("keeps the account-wide limit off the student's usual IP", async () => {
+        await signUp(db, student);
+        const now = new Date("2026-12-01T10:00:00Z");
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "77.1.1.1", now)).user).toBeTruthy();
+        for (let i = 0; i < 40; i++) await signIn(db, { email: student.email, password: "x" + i }, `10.0.0.${i}`, now);
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "10.0.1.1", now)).error).toBe("locked");
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "77.1.1.1", now)).user).toBeTruthy();
+    });
+
+    it("does not count attempts already blocked per email and IP toward the account", async () => {
+        await signUp(db, student);
+        const now = new Date("2026-12-01T10:00:00Z");
+        for (let i = 0; i < 40; i++) await signIn(db, { email: student.email, password: "x" + i }, "6.6.6.6", now);
+        expect((await signIn(db, { email: student.email, password: "correct horse" }, "5.5.5.5", now)).user).toBeTruthy();
+    });
+
     it("writes no rows for malformed emails or from a blocked IP, and prunes old ones", async () => {
         const now = new Date("2026-12-01T10:00:00Z");
         await signIn(db, { email: "not-an-email", password: "x" }, "9.9.9.9", now);
@@ -102,7 +118,7 @@ describe("sign-up and sign-in", () => {
         expect(await db.select().from(rateLimits)).toHaveLength(1 + 50 * 2);
         await signUp(db, student);
         await signIn(db, { email: student.email, password: "correct horse" }, "1.2.3.4", new Date(now.getTime() + 2 * 60 * 60 * 1000));
-        expect((await db.select().from(rateLimits)).every((r) => r.key.startsWith("signup:") || r.key.includes("1.2.3.4") || r.key.startsWith("login-account:" + student.email.toLowerCase()))).toBe(true);
+        expect((await db.select().from(rateLimits)).every((r) => r.key.startsWith("signup:") || r.key.includes("1.2.3.4") || r.key.startsWith("login-account:" + student.email.trim().toLowerCase()))).toBe(true);
     });
 
     it("limits sign-ups per IP, so emails cannot be checked in bulk", async () => {

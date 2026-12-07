@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSa
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { emptyProgress, mergeProgress, parseProgress, type ProgressState } from "@/entities/progress";
 import type { BankDb } from "@/entities/bank/queries";
-import { progress, rateLimits, sessions, users } from "@/shared/db/schema";
+import { knownIps, progress, rateLimits, sessions, users } from "@/shared/db/schema";
 
 /**
  * Accounts on the server: sign-up, sign-in, sessions and saved progress.
@@ -155,16 +155,29 @@ export const signIn = async (db: BankDb, input: { email?: unknown; password?: un
     const perIp = await hit(db, `login-ip:${ip}`, LIMITS.loginIp, now);
     if (perIp.blocked) return { error: "locked", until: perIp.until } as const;
     const key = `login:${email}|${ip}`;
-    const [perEmail, perAccount] = await Promise.all([hit(db, key, LIMITS.login, now), hit(db, `login-account:${email}`, LIMITS.loginAccount, now)]);
-    if (perEmail.blocked || perAccount.blocked) return { error: "locked", until: perEmail.blocked ? perEmail.until : perAccount.until } as const;
+    const perEmail = await hit(db, key, LIMITS.login, now);
+    if (perEmail.blocked) return { error: "locked", until: perEmail.until } as const;
 
+    // The account-wide limit skips IPs the student has signed in from before.
     const [user] = await db.select().from(users).where(eq(users.email, email));
+    const known = user && (await db.select({ u: knownIps.userId }).from(knownIps)
+        .where(and(eq(knownIps.userId, user.id), eq(knownIps.ipHash, sha256(ip))))).length > 0;
+    if (!known) {
+        const perAccount = await hit(db, `login-account:${email}`, LIMITS.loginAccount, now);
+        if (perAccount.blocked) return { error: "locked", until: perAccount.until } as const;
+    }
+
     dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
     const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash)) && Boolean(user);
     if (!ok) return { error: "wrong-credentials" } as const;
 
     await forget(db, key);
-    await Promise.all([pruneSessions(db, now), pruneLimits(db, now)]);
+    await Promise.all([
+        pruneSessions(db, now),
+        pruneLimits(db, now),
+        db.insert(knownIps).values({ userId: user!.id, ipHash: sha256(ip), lastSeen: now })
+            .onConflictDoUpdate({ target: [knownIps.userId, knownIps.ipHash], set: { lastSeen: now } }),
+    ]);
     return { user: { id: user!.id, email: user!.email, name: user!.name } } as const;
 };
 

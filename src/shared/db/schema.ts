@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { primaryKey, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * The task bank in Postgres (Neon in production).
@@ -95,6 +95,16 @@ export const rateLimits = pgTable("rate_limits", {
     hits: integer("hits").notNull(),
     windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
 });
+
+/**
+ * IPs a student has signed in from successfully (SHA-256 of the IP). The account-wide limit does
+ * not apply to them, so a stranger guessing from elsewhere cannot lock the student out at home.
+ */
+export const knownIps = pgTable("known_ips", {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    ipHash: text("ip_hash").notNull(),
+    lastSeen: timestamp("last_seen", { withTimezone: true }).notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.ipHash] })]);
 
 /** A student's progress: the same structure the site keeps in the browser. */
 export const progress = pgTable("progress", {

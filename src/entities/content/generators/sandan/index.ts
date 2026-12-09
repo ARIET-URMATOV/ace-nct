@@ -1,5 +1,5 @@
 import { plural } from "@/shared/lib/plural";
-import type { CategoryId, Localized, TaskType } from "../../model/types";
+import type { CategoryId, Drawing, Localized, TaskType } from "../../model/types";
 import { createRng, int, pick, shuffle, type Rng } from "../random";
 import { L, task, type Generator } from "../nidan/common";
 import { fieldsAnswer, until, wrong } from "../nidan/geometry";
@@ -23,6 +23,15 @@ const yesNo = (rng: Rng, truth: boolean, why: { yes: Localized; no: Localized })
 };
 
 const gcd = (p: number, q: number): number => (q === 0 ? p : gcd(q, p % q));
+
+/** A board of cols × rows unit cells with some cells marked. */
+const board = (cols: number, rows: number, cells: { at: [number, number]; fill: "cut" | "shade" | "accent" }[]): Drawing => ({
+    view: [-0.3, -0.3, cols + 0.3, rows + 0.3], grid: true,
+    shapes: [
+        { kind: "line", points: [[0, 0], [cols, 0], [cols, rows], [0, rows]], closed: true },
+        ...cells.map((c) => ({ kind: "cell" as const, ...c })),
+    ],
+});
 
 const pow = (a: number, n: number, m: number) => {
     let r = 1, b = a % m, e = n;
@@ -175,6 +184,7 @@ const dominoTiling: Generator = (id) => (seed) => {
             no: L("Посчитайте цвета при шахматной раскраске: их числа не равны.", "Шахмат боёосунда түстөрдү санаңыз: алардын сандары барабар эмес."),
         }),
         problem: { solver: "sandan-domino", given: { n }, removed: cells },
+        drawing: board(n, n, cells.map(([r, c]) => ({ at: [c - 1, n - r] as [number, number], fill: "cut" as const }))),
     });
 };
 
@@ -286,6 +296,17 @@ const latticePaths: Generator = (id) => (seed) => {
         },
         answer: fieldsAnswer([{ value }], [wrong([total], "Не вычтены пути через закрытую точку.", "Жабык чекит аркылуу өткөн жолдор кемитилген жок."), wrong([total - C(bx + by, bx) - C(m - bx + n - by, m - bx)], "Пути через точку — произведение числа путей до неё и после неё.", "Чекит аркылуу жолдор — ага чейинки жана андан кийинки жолдордун сандарынын көбөйтүндүсү.")]),
         problem: { solver: "sandan-paths", given: { m, n, bx, by } },
+        drawing: {
+            view: [-0.6, -0.6, m + 0.6, n + 0.6],
+            shapes: [
+                // The streets the ant can walk along.
+                ...Array.from({ length: m + 1 }, (_, x) => ({ kind: "line" as const, points: [[x, 0], [x, n]] as [number, number][] })),
+                ...Array.from({ length: n + 1 }, (_, y) => ({ kind: "line" as const, points: [[0, y], [m, y]] as [number, number][] })),
+                { kind: "point", at: [0, 0], label: "(0; 0)", place: "sw" },
+                { kind: "point", at: [m, n], label: `(${m}; ${n})`, place: "ne" },
+                { kind: "point", at: [bx, by], open: true, label: "×", place: "ne" },
+            ],
+        },
     });
 };
 

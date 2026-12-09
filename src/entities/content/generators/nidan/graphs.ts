@@ -1,4 +1,5 @@
 import type { End, Piece } from "./algebra";
+import type { Drawing, Shape } from "../../model/types";
 import { t } from "./common";
 
 /**
@@ -142,4 +143,66 @@ export const countPhrase = (count: number | "one-or-two"): { ru: string; ky: str
     const ru = ["", "ровно одну общую точку", "ровно две общие точки", "ровно три общие точки", "ровно четыре общие точки"][count];
     const ky = ["", "так бир жалпы чекитке", "так эки жалпы чекитке", "так үч жалпы чекитке", "так төрт жалпы чекитке"][count];
     return { ru: `имеет с графиком ${ru}`, ky: `график менен ${ky} ээ болот` };
+};
+
+/** Rounded, and never −0 (JSON would store it as 0). */
+const clean = (v: number) => round(v) + 0;
+
+/**
+ * The graph as a drawing: each piece sampled inside a window around the interesting points,
+ * open dots where a value is not taken, and dashed lines y = m at the critical values.
+ */
+export const graphDrawing = (g: Graph, critical = criticalValues(g)): Drawing => {
+    const xs: number[] = [0], ys: number[] = [0, ...critical];
+    for (const s of g.segments) {
+        for (const x of [s.from, s.to]) {
+            if (!Number.isFinite(x) || (s.fn.kind === "hyp" && same(x, 0))) continue;
+            xs.push(x); ys.push(value(s.fn, x));
+        }
+        if (s.fn.kind === "poly" && Math.abs(s.fn.a) > EPS) {
+            const v = -s.fn.b / (2 * s.fn.a);
+            if (inside(s, v)) { xs.push(v); ys.push(value(s.fn, v)); }
+        }
+        // A hyperbola: show both branches near the asymptotes, a few units each way.
+        if (s.fn.kind === "hyp") { const k = Math.min(Math.abs(s.fn.p), 6); xs.push(-k - 1, k + 1); ys.push(s.fn.c - 4, s.fn.c + 4); }
+    }
+    for (const h of g.holes) xs.push(h);
+    const fit = (vals: number[], min: number, limit: number) => {
+        const span = Math.max(...vals) - Math.min(...vals);
+        const margin = Math.max(2, Math.ceil(span * 0.12));
+        let lo = Math.floor(Math.min(...vals)) - margin, hi = Math.ceil(Math.max(...vals)) + margin;
+        if (hi - lo < min) { const grow = Math.ceil((min - (hi - lo)) / 2); lo -= grow; hi += grow; }
+        return [Math.max(lo, -limit), Math.min(hi, limit)];
+    };
+    const [x0, x1] = fit(xs, 8, 15);
+    const [y0, y1] = fit(ys, 8, 60);
+    const shapes: Shape[] = critical.filter((m) => m > y0 && m < y1)
+        .map((m) => ({ kind: "line" as const, points: [[x0, clean(m)], [x1, clean(m)]] as [number, number][], dashed: true, accent: true }));
+    for (const s of g.segments) {
+        const from = Math.max(s.from, x0), to = Math.min(s.to, x1);
+        if (from >= to) continue;
+        let run: [number, number][] = [];
+        const flush = () => { if (run.length > 1) shapes.push({ kind: "line", points: run }); run = []; };
+        const N = 160;
+        for (let i = 0; i <= N; i++) {
+            const x = from + ((to - from) * i) / N;
+            if (s.fn.kind === "hyp" && Math.abs(x) < 1e-3) { flush(); continue; }
+            const y = value(s.fn, x);
+            if (y < y0 - 1 || y > y1 + 1 || (s.fn.kind === "hyp" && i > 0 && Math.sign(x) !== Math.sign(run.at(-1)?.[0] ?? x))) { flush(); if (y < y0 - 1 || y > y1 + 1) continue; }
+            run.push([clean(x), clean(Math.max(y0 - 1, Math.min(y1 + 1, y)))]);
+        }
+        flush();
+        for (const [x, closed] of [[s.from, s.fromClosed], [s.to, s.toClosed]] as const) {
+            if (!Number.isFinite(x) || x < x0 || x > x1 || (s.fn.kind === "hyp" && same(x, 0))) continue;
+            const y = value(s.fn, x);
+            if (y < y0 || y > y1) continue;
+            const takenElsewhere = g.segments.some((o) => o !== s && defined(g, o, x) && same(value(o.fn, x), y));
+            shapes.push({ kind: "point", at: [clean(x), clean(y)], open: !closed && !takenElsewhere });
+        }
+    }
+    for (const h of g.holes) {
+        const s = g.segments.find((seg) => inside(seg, h));
+        if (s) shapes.push({ kind: "point", at: [clean(h), clean(value(s.fn, h))], open: true });
+    }
+    return { view: [x0, y0, x1, y1], axes: true, grid: true, shapes };
 };

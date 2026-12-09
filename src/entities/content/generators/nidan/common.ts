@@ -1,5 +1,6 @@
 import type { CategoryId, Localized, Question, TaskType } from "../../model/types";
 import { num } from "../format";
+import { figureFor, hasFigure } from "./figures";
 
 /**
  * Shared pieces for Nidan generators: ОГЭ and ЕГЭ part 2 task types.
@@ -54,8 +55,18 @@ export const nidanType = (
     exam,
     category,
     title,
-    generate: make(id),
+    generate: withFigure(id, make(id)),
 });
+
+/** Adds the type's drawing (see figures.ts), shown on request: on the exam the student draws it. */
+const withFigure = (id: string, generate: (seed: number) => Question) => {
+    if (!hasFigure(id)) return generate;
+    return (seed: number): Question => {
+        const q = generate(seed);
+        const drawing = figureFor(id, q.problem);
+        return drawing ? { ...q, drawing, drawingIn: "aside" } : q;
+    };
+};
 
 /** All roots for a "set" answer, as on the exam: "−2; 3". */
 export const ROOTS_FORMAT: Localized = {

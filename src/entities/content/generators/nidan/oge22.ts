@@ -2,7 +2,7 @@ import type { Localized } from "../../model/types";
 import { createRng, int, pick, type Rng } from "../random";
 import { options, setOption, setTex, shifted, texPoly, type Piece, type WrongOption } from "./algebra";
 import { frac, gcd, L, t, task, type Generator } from "./common";
-import { countPhrase, decimal, hyp, maxCount, poly, setWhere, type Graph } from "./graphs";
+import { countPhrase, decimal, graphDrawing, hyp, maxCount, poly, setWhere, type Graph } from "./graphs";
 
 /**
  * ОГЭ, task 22: build the graph of a function and find the values of a parameter for
@@ -116,6 +116,7 @@ const absParabolas: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -160,6 +161,7 @@ const parabolaAndLine: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -199,6 +201,7 @@ const parabolaWithModulus: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -245,6 +248,7 @@ const modulusOfParabola: Generator = (id) => (seed) => {
                 ],
             },
             problem: { solver: "graph", line: "m", ask: "max" },
+            drawing: graphDrawing(g), drawingIn: "aside",
         });
     }
 
@@ -262,6 +266,7 @@ const modulusOfParabola: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -298,6 +303,7 @@ const cancelledModulus: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: [0] },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -404,6 +410,7 @@ const shiftedHyperbola: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: [0] },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -448,6 +455,7 @@ const brokenLine: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -481,6 +489,7 @@ const parabolaAndHyperbola: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 
@@ -514,6 +523,7 @@ const maxOfTwo: Generator = (id) => (seed) => {
         },
         answer,
         problem: { solver: "graph", line: "m", counts: countsOf(count) },
+        drawing: graphDrawing(g), drawingIn: "aside",
     });
 };
 

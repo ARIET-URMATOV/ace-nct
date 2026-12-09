@@ -53,8 +53,15 @@ interface QuestionBase {
     /** Extra given information, e.g. "x > 1" for a comparison task. */
     condition?: Localized;
     table?: QuestionTable;
-    /** Text description of a drawing, until drawings exist. */
+    /** Text description of a drawing (for tasks that have no `drawing`). */
     figure?: Localized;
+    /** A drawing as plain data, rendered as SVG. */
+    drawing?: Drawing;
+    /**
+     * Where the drawing goes: in the statement (as on ОРТ and in olympiads), or behind a
+     * "show the drawing" button (ОГЭ/ЕГЭ part 2, where drawing it is part of the task).
+     */
+    drawingIn?: "prompt" | "aside";
     /** Revealed one at a time, from a gentle nudge to almost the answer. */
     hints: Localized[];
     solution: Localized;
@@ -62,6 +69,29 @@ interface QuestionBase {
     /** The statement as data for the independent solver (scripts/verify); never shown. */
     problem?: Problem;
 }
+
+/**
+ * A drawing in its own coordinates (y up). Only plain numbers and strings, so tasks with
+ * drawings can be stored as JSON. Labels are formulas or letters, the same in both languages.
+ */
+export interface Drawing {
+    /** The visible area: [xMin, yMin, xMax, yMax]. */
+    view: [number, number, number, number];
+    /** Coordinate axes with unit ticks (graphs). */
+    axes?: boolean;
+    /** Square grid lines every unit (graphs, boards). */
+    grid?: boolean;
+    shapes: Shape[];
+}
+
+export type Shape =
+    | { kind: "line"; points: [number, number][]; closed?: boolean; dashed?: boolean; accent?: boolean }
+    | { kind: "circle"; centre: [number, number]; r: number; dashed?: boolean; accent?: boolean }
+    /** A point; `open` draws a hollow dot (a value not taken). */
+    | { kind: "point"; at: [number, number]; label?: string; open?: boolean; place?: "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw" }
+    | { kind: "text"; at: [number, number]; text: string }
+    /** A filled unit cell with its lower-left corner at `at`. */
+    | { kind: "cell"; at: [number, number]; fill: "shade" | "cut" | "accent" };
 
 /**
  * A task statement as plain data: which solver re-solves it and with what numbers.

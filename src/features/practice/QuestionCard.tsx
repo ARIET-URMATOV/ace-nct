@@ -5,6 +5,7 @@ import { getSkill, isChoice, type Localized, type Question } from "@/entities/co
 import { checkAnswer, type Submission } from "@/entities/content/lib/check";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { MathText } from "@/shared/ui/MathText";
+import { DrawingView } from "@/shared/ui/DrawingView";
 import { ReportProblem } from "./ReportProblem";
 
 export interface AnswerResult {
@@ -72,6 +73,7 @@ export const Statement = ({ question, promptId }: { question: Question; promptId
                     </tbody>
                 </table>
             )}
+            {question.drawing && question.drawingIn !== "aside" && <DrawingView drawing={question.drawing} label={t("figure")} />}
             {question.figure && (
                 <p className="text-sm text-pencil"><span className="font-semibold">{t("figure")}: </span><MathText text={l(question.figure)} /></p>
             )}
@@ -93,6 +95,12 @@ export const Explanation = ({ question }: { question: Question }) => {
         : [[t("solution"), question.solution]];
     return (
         <dl className="space-y-3">
+            {question.drawing && question.drawingIn === "aside" && (
+                <div>
+                    <dt className="text-sm font-semibold text-graphite">{t("drawing")}</dt>
+                    <dd><DrawingView drawing={question.drawing} label={t("drawing")} /></dd>
+                </div>
+            )}
             {parts.map(([title, text]) => (
                 <div key={title}>
                     <dt className="text-sm font-semibold text-graphite">{title}</dt>
@@ -111,6 +119,8 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
     const [setInput, setSetInput] = useState("");
     const [proofRevealed, setProofRevealed] = useState(false);
     const [hintsShown, setHintsShown] = useState(0);
+    /** The drawing of an ОГЭ/ЕГЭ part 2 task, opened before answering; it counts as a hint. */
+    const [drawingShown, setDrawingShown] = useState(false);
     const [unreadable, setUnreadable] = useState(false);
     const [result, setResult] = useState<(AnswerResult & { explanation?: Localized }) | null>(null);
 
@@ -134,7 +144,7 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
                 : selected !== null;
 
     const finish = (correct: boolean, confident: boolean, explanation?: Localized) => {
-        const r = { correct, confident, hintsUsed: hintsShown };
+        const r = { correct, confident, hintsUsed: hintsShown + (drawingShown ? 1 : 0) };
         setResult({ ...r, explanation });
         onAnswer(r);
     };
@@ -171,6 +181,12 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
     const hintButton = hintsShown < question.hints.length && (
         <button type="button" onClick={() => setHintsShown((n) => n + 1)} className="self-start text-pen underline underline-offset-4 sm:mr-auto">
             {hintsShown === 0 ? t("showHint") : t("nextHint")}
+        </button>
+    );
+
+    const drawingButton = question.drawing && question.drawingIn === "aside" && !drawingShown && !answered && (
+        <button type="button" onClick={() => setDrawingShown(true)} className="self-start text-pen underline underline-offset-4">
+            {t("showDrawing")}
         </button>
     );
 
@@ -246,6 +262,8 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
 
                 {unreadable && <p className="text-sm text-redpen" role="alert">{t("unreadable")}</p>}
 
+                {drawingShown && !answered && question.drawing && <DrawingView drawing={question.drawing} label={t("drawing")} />}
+
                 {hintsShown > 0 && (
                     <ol className="space-y-2 leading-relaxed">
                         {question.hints.slice(0, hintsShown).map((h, i) => (
@@ -272,12 +290,14 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
                     ) : (
                         <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center">
                             {hintButton}
+                            {drawingButton}
                             <button type="button" onClick={() => setProofRevealed(true)} className={`${primary} sm:ml-auto`}>{t("showSolution")}</button>
                         </div>
                     )
                 ) : !answered ? (
                     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center">
                         {hintButton}
+                        {drawingButton}
                         <div className="grid grid-cols-2 gap-3 sm:ml-auto sm:flex">
                             <button type="button" disabled={!ready} onClick={() => answer(false)} className={secondary}>{t("notSure")}</button>
                             <button type="button" disabled={!ready} onClick={() => answer(true)} className={primary}>{t("sure")}</button>

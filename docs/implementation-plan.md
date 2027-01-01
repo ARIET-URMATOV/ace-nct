@@ -61,3 +61,4 @@ are filters over one shared skill bank, not separate products.
        value, the proof self-checked after the end) and ЕГЭ part 2 (`/exam/ege-math`: tasks 13–19).
        Not done yet: English for SAT.
 21. [ ] Telegram bot reminders.
+22. [ ] Postponed (not now): PWA / offline mode.

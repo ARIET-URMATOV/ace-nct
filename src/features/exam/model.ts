@@ -58,9 +58,9 @@ export const ortMathExam: ExamSpec = {
     ],
 };
 
-/** Every generated ОГЭ task type for one task number. */
-const ogeTask = (number: number): ExamItem => ({
-    taskTypeIds: getTaskTypes("math", "nidan").filter((t) => t.exam?.id === "oge" && t.exam.number === number && t.generate).map((t) => t.id),
+/** Every generated task type for one task number of an exam, drawn from once. */
+const examTask = (exam: "oge" | "ege", number: number): ExamItem => ({
+    taskTypeIds: getTaskTypes("math", "nidan").filter((t) => t.exam?.id === exam && t.exam.number === number && t.generate).map((t) => t.id),
     count: 1,
 });
 
@@ -78,12 +78,31 @@ export const ogeMathExam: ExamSpec = {
     parts: [
         {
             title: L("Часть 2. Развёрнутый ответ", "2-бөлүк. Толук жооп"),
-            items: [20, 21, 22, 23, 24, 25].map(ogeTask),
+            items: [20, 21, 22, 23, 24, 25].map((n) => examTask("oge", n)),
         },
     ],
 };
 
-export const exams: ExamSpec[] = [ortMathExam, ogeMathExam];
+/** ЕГЭ profile level, part 2: tasks 13–19, one of each, drawn from all task types written for that number. */
+export const egeMathExam: ExamSpec = {
+    id: "ege-math",
+    gradeId: "nidan",
+    title: L("Пробный ЕГЭ: профильная математика, часть 2", "ЕГЭ сыноосу: профилдик математика, 2-бөлүк"),
+    minutes: 150,
+    firstNumber: 13,
+    notes: [
+        L("На экзамене задания второй части оцениваются по записи решения. Здесь проверяется только ответ, поэтому записывайте решение полностью на бумаге.", "Экзаменде экинчи бөлүктүн тапшырмалары чыгарылыштын жазылышы боюнча бааланат. Бул жерде жооп гана текшерилет, ошондуктан чыгарылышты кагазга толук жазыңыз."),
+        L("В заданиях 14 и 17 проверяется ответ пункта «б». Доказательство пункта «а» сравните с образцом в разборе после завершения.", "14 жана 17-тапшырмаларда «б» пунктунун жообу текшерилет. «а» пунктунун далилдөөсүн аяктагандан кийин талдоодогу үлгү менен салыштырыңыз."),
+    ],
+    parts: [
+        {
+            title: L("Часть 2. Развёрнутый ответ", "2-бөлүк. Толук жооп"),
+            items: [13, 14, 15, 16, 17, 18, 19].map((n) => examTask("ege", n)),
+        },
+    ],
+};
+
+export const exams: ExamSpec[] = [ortMathExam, ogeMathExam, egeMathExam];
 export const getExam = (id: string) => exams.find((e) => e.id === id);
 
 export interface ExamQuestion {

@@ -58,5 +58,6 @@ are filters over one shared skill bank, not separate products.
 19. [ ] Sharing: progress cards, 1-on-1 duels, weekly leagues.
 20. [~] Exam profiles and mock exams in the real format. Done: timed ОРТ math (`/exam/ort-math`) and
        ОГЭ part 2 (`/exam/oge-math`: tasks 20–25 drawn from all Nidan types, free answers checked by
-       value, the proof self-checked after the end). Not done yet: ЕГЭ part 2; English for SAT.
+       value, the proof self-checked after the end) and ЕГЭ part 2 (`/exam/ege-math`: tasks 13–19).
+       Not done yet: English for SAT.
 21. [ ] PWA / offline, Telegram bot reminders.

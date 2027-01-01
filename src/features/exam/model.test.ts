@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getTaskType, isChoice, type ChoiceQuestion, type Question } from "@/entities/content";
-import { buildExam, deadline, formatClock, hasAnswer, ogeMathExam, ortMathExam, scoreExam, type ExamAnswers, type ExamQuestion } from "./model";
+import { buildExam, deadline, egeMathExam, formatClock, hasAnswer, ogeMathExam, ortMathExam, scoreExam, type ExamAnswers, type ExamQuestion } from "./model";
 
 const choice = (q: Question): ChoiceQuestion => {
     if (!isChoice(q)) throw new Error(`${q.id} is not a choice question`);
@@ -121,6 +121,26 @@ describe("ОГЭ part 2", () => {
         const set: ExamQuestion = { part: 0, taskTypeId: "x", question: { ...free.question, kind: "set", values: [], answerFormat: { ru: "" }, mistakes: [] } };
         expect(hasAnswer(set, { [set.question.id]: { kind: "set", input: "" } })).toBe(true);
         expect(scoreExam(ogeMathExam, [set], { [set.question.id]: { kind: "set", input: "" } }).correct).toBe(1);
+    });
+});
+
+describe("ЕГЭ part 2", () => {
+    const questions = buildExam(egeMathExam, 42);
+
+    it("has one task for each number 13–19, drawn from the ЕГЭ types of that number", () => {
+        expect(questions.map((q) => getTaskType(q.taskTypeId)?.exam)).toEqual(
+            [13, 14, 15, 16, 17, 18, 19].map((number) => ({ id: "ege", number })),
+        );
+    });
+
+    it("is checked entirely by value: no proof waits for self-checking", () => {
+        const all: ExamAnswers = Object.fromEntries(questions.map((q) => [q.question.id, rightAnswer(q)]));
+        expect(scoreExam(egeMathExam, questions, all)).toMatchObject({ correct: 7, total: 7, unanswered: 0, pending: 0 });
+    });
+
+    it("regenerates each question from its id", async () => {
+        const { getQuestion } = await import("@/entities/content");
+        for (const q of questions) expect(getQuestion(q.question.id)).toEqual(q.question);
     });
 });
 

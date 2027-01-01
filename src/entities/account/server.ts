@@ -22,8 +22,9 @@ export const LIMITS = {
     /** Across all IPs, against guessing one password from many addresses; high, so a stranger cannot easily lock a student out. */
     loginAccount: { hits: 30, minutes: 60 },
     signup: { hits: 10, minutes: 60 },
-    /** Answer statistics: requests per IP, each carrying a batch of answers. */
-    answers: { hits: 120, minutes: 10 },
+    /** Answer statistics, counted in answers, not requests: per IP, and per IP for one task type. */
+    answers: { hits: 300, minutes: 10 },
+    answersPerType: { hits: 40, minutes: 60 },
 };
 
 const KNOWN_IP_DAYS = 30;
@@ -32,15 +33,15 @@ const LONGEST_WINDOW = Math.max(...Object.values(LIMITS).map((l) => l.minutes));
 
 /**
  * Counts one more hit for `key` atomically and tells whether it is over the limit.
- * The window restarts when the previous one has passed.
+ * The window restarts when the previous one has passed. `weight` counts several hits at once.
  */
-export const hit = async (db: BankDb, key: string, limit: { hits: number; minutes: number }, now = new Date()) => {
+export const hit = async (db: BankDb, key: string, limit: { hits: number; minutes: number }, now = new Date(), weight = 1) => {
     const windowEdge = new Date(now.getTime() - limit.minutes * 60 * 1000);
-    const [row] = await db.insert(rateLimits).values({ key, hits: 1, windowStart: now })
+    const [row] = await db.insert(rateLimits).values({ key, hits: weight, windowStart: now })
         .onConflictDoUpdate({
             target: rateLimits.key,
             set: {
-                hits: sql`case when ${rateLimits.windowStart} <= ${windowEdge} then 1 else ${rateLimits.hits} + 1 end`,
+                hits: sql`case when ${rateLimits.windowStart} <= ${windowEdge} then ${weight} else ${rateLimits.hits} + ${weight} end`,
                 windowStart: sql`case when ${rateLimits.windowStart} <= ${windowEdge} then ${now} else ${rateLimits.windowStart} end`,
             },
         })

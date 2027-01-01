@@ -14,6 +14,9 @@ export interface AnswerReport {
 /** The most answers one request may carry: a whole mock exam fits. */
 export const MAX_BATCH = 50;
 
+/** A real batch holds one practice session (5 tasks) or a mock exam (4 of a type); more is not a student. */
+export const MAX_PER_TYPE = 10;
+
 /** Below this many attempts a percentage says more about chance than about the task. */
 export const MIN_ATTEMPTS = 30;
 
@@ -27,16 +30,18 @@ export const parseReports = (body: unknown): AnswerReport[] | null => {
         if (typeof taskTypeId !== "string" || typeof correct !== "boolean" || !getTaskType(taskTypeId)) return null;
         reports.push({ taskTypeId, correct });
     }
+    if (reports.some((r) => reports.filter((x) => x.taskTypeId === r.taskTypeId).length > MAX_PER_TYPE)) return null;
     return reports;
 };
 
 /**
  * Adds a batch of answers to the counters, one upsert per task type.
- * Rate-limited per IP; the IP is kept only as a hash inside the limiter's short-lived counter.
+ * The limits count answers, not requests, so one IP cannot pile thousands of made-up answers onto
+ * a task and skew its share. The IP is kept only as a hash inside the limiter's short-lived counters.
  */
 export const recordAnswers = async (db: BankDb, reports: AnswerReport[], ip = "unknown", now = new Date()) => {
     const ipHash = createHash("sha256").update(ip).digest("hex");
-    const limited = await hit(db, `answers:${ipHash}`, LIMITS.answers, now);
+    const limited = await hit(db, `answers:${ipHash}`, LIMITS.answers, now, reports.length);
     if (limited.blocked) return { error: "locked", until: limited.until } as const;
 
     const totals = new Map<string, { attempts: number; correct: number }>();
@@ -47,6 +52,9 @@ export const recordAnswers = async (db: BankDb, reports: AnswerReport[], ip = "u
         totals.set(r.taskTypeId, t);
     }
     for (const [taskTypeId, t] of totals) {
+        // Over the per-type limit the answers for this type are dropped; the rest of the batch still counts.
+        const perType = await hit(db, `answers-type:${taskTypeId}|${ipHash}`, LIMITS.answersPerType, now, t.attempts);
+        if (perType.blocked) continue;
         await db.insert(answerStats).values({ taskTypeId, ...t, updatedAt: now })
             .onConflictDoUpdate({
                 target: answerStats.taskTypeId,

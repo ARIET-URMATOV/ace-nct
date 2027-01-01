@@ -79,11 +79,13 @@ Every task page shows how often students solve the task, e.g. "Решают ве
 попыток", once a type has at least 30 attempts. Only the first try at a variant without hints
 counts; retries, mistake reviews, questions skipped in a mock exam and self-checked proofs do not.
 The browser batches answers and sends them a few seconds later or when the page is hidden
-(`src/entities/stats/client.ts`). No sign-in is needed; each IP may send 120 requests per 10 minutes.
+(`src/entities/stats/client.ts`). No sign-in is needed. Limits count answers, not requests, so one
+person cannot skew a task: 300 answers per IP per 10 minutes, 40 per IP per task type per hour, and
+at most 10 answers for one task type in a batch.
 
 | Route | What it does |
 | --- | --- |
-| `POST /api/stats` | `[{taskTypeId, correct}]`, up to 50 → adds them to the counters; 429 over the limit |
+| `POST /api/stats` | `[{taskTypeId, correct}]`, up to 50 → adds them to the counters; 429 over the IP limit (over the per-type limit those answers are dropped) |
 | `GET /api/stats/:taskTypeId` | `{attempts, correct}`, or `{attempts}` alone below 30; CDN-cached for 10 minutes |
 
 ## Changing the schema

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getQuestionCount, getSkillCount } from "@/entities/content";
+import { getQuestionCount, getSkill, getSkillCount, getStaticQuestion, isChoice } from "@/entities/content";
 import { plural } from "@/shared/lib/plural";
 import { getLocalize, L } from "@/shared/lib/text";
 import { HeroDemo } from "./HeroDemo";
@@ -17,7 +17,15 @@ const text = {
     cost: L("стоимость: без тарифов и рекламы", "баасы: тарифсиз жана жарнамасыз"),
 };
 
+/** The exercise in the hero. Looked up here, on the server, so the page ships only this one question. */
+const demoQuestion = () => {
+    const q = getStaticQuestion("fractions-1");
+    if (!q || !isChoice(q)) throw new Error("The hero demo needs the choice question fractions-1");
+    return q;
+};
+
 const Hero = async () => {
+    const demo = demoQuestion();
     const l = await getLocalize();
     const ky = l.locale === "ky";
     const facts = [
@@ -51,7 +59,7 @@ const Hero = async () => {
                         </Link>
                     </div>
                 </div>
-                <HeroDemo />
+                <HeroDemo question={demo} skillTitle={getSkill(demo.skillId)!.title} />
             </div>
 
             <div className="border-t border-rule">

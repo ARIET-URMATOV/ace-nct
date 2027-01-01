@@ -1,12 +1,9 @@
 "use client"
 import { useState } from "react";
 import Link from "next/link";
-import { getSkill, getStaticQuestion } from "@/entities/content";
+import type { ChoiceQuestion, Localized } from "@/entities/content";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { L } from "@/shared/lib/bilingual";
-
-const question = getStaticQuestion("fractions-1")!;
-const skill = getSkill(question.skillId)!;
 
 /** A real exercise in textbook form: choose, check, read the explanation. */
 const text = {
@@ -17,7 +14,11 @@ const text = {
     again: L("Попробовать снова", "Кайра аракет кылуу"),
 };
 
-export const HeroDemo = () => {
+/**
+ * The question comes from the server component as props: importing the content here would put
+ * every task generator into the landing page's JavaScript.
+ */
+export const HeroDemo = ({ question, skillTitle }: { question: ChoiceQuestion; skillTitle: Localized }) => {
     const l = useLocalize();
     const [selected, setSelected] = useState<string | null>(null);
     const [checked, setChecked] = useState(false);
@@ -33,7 +34,7 @@ export const HeroDemo = () => {
         <div className="border border-rule bg-sheet">
             <div className="flex items-baseline justify-between gap-4 border-b border-rule px-6 py-3 text-sm">
                 <span className="font-semibold text-graphite">{l(text.task)}</span>
-                <span className="text-pencil">{l(skill.title)}</span>
+                <span className="text-pencil">{l(skillTitle)}</span>
             </div>
 
             <div className="px-6 pt-6 pb-5">
@@ -87,8 +88,8 @@ export const HeroDemo = () => {
                             {isCorrect ? l(question.solution) : l(chosen?.explanation ?? question.solution)}
                         </p>
                         <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
-                            <Link href={`/practice/${skill.id}`} className="text-pen font-medium underline underline-offset-4">
-                                {l(L("Перейти к теме", "Темага өтүү"))} «{l(skill.title)}»
+                            <Link href={`/practice/${question.skillId}`} className="text-pen font-medium underline underline-offset-4">
+                                {l(L("Перейти к теме", "Темага өтүү"))} «{l(skillTitle)}»
                             </Link>
                             <button type="button" onClick={reset} className="text-pencil hover:text-graphite">
                                 {l(text.again)}

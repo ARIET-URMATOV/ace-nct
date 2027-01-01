@@ -54,6 +54,7 @@ are filters over one shared skill bank, not separate products.
 18. [x] Accounts + server storage: email and password, rate-limited sign-in, progress merged across
        devices. Task bank in Neon behind read-only API routes.
 19. [ ] Sharing: progress cards, 1-on-1 duels, weekly leagues.
-20. [~] Exam profiles and mock exams in the real format. Done: timed ОРТ math (`/exam/ort-math`).
-       Not done yet: ОГЭ; English for SAT.
+20. [~] Exam profiles and mock exams in the real format. Done: timed ОРТ math (`/exam/ort-math`) and
+       ОГЭ part 2 (`/exam/oge-math`: tasks 20–25 drawn from all Nidan types, free answers checked by
+       value, the proof self-checked after the end). Not done yet: ЕГЭ part 2; English for SAT.
 21. [ ] PWA / offline, Telegram bot reminders.

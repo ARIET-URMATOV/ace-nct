@@ -9,7 +9,12 @@ const listeners = new Set<() => void>();
 const load = (examId: string): ExamRun | null => {
     try {
         const raw = localStorage.getItem(key(examId));
-        return raw ? (JSON.parse(raw) as ExamRun) : null;
+        if (!raw) return null;
+        const run = JSON.parse(raw) as ExamRun;
+        // Sittings saved before free answers kept the chosen option id as a plain string.
+        const answers = Object.entries(run.answers as Record<string, unknown>).map(([id, a]) =>
+            [id, typeof a === "string" ? { kind: "choice", optionId: a } : a]);
+        return { ...run, answers: Object.fromEntries(answers) };
     } catch {
         // Blocked storage or broken data: no sitting to resume.
         return null;

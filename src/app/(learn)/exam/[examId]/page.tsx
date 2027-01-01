@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getGrade } from "@/entities/content";
 import { ExamSession } from "@/features/exam/ExamSession";
 import { exams, getExam } from "@/features/exam/model";
 import { getLocalize, L } from "@/shared/lib/text";
@@ -28,7 +29,7 @@ export default async function ExamPage({ params }: Props) {
                 <span className="mx-2">/</span>
                 <Link href="/subjects/math" className="hover:text-graphite">{t("Математика", "Математика")}</Link>
                 <span className="mx-2">/</span>
-                <Link href="/subjects/math/grades/shodan" className="hover:text-graphite">Shodan</Link>
+                <Link href={`/subjects/math/grades/${exam.gradeId}`} className="hover:text-graphite">{getGrade(exam.gradeId)?.title.ru}</Link>
             </nav>
             <h1 className="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-graphite">{l(exam.title)}</h1>
             <p className="mt-3 mb-10 text-lg leading-relaxed text-pencil max-w-2xl">

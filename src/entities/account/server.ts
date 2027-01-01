@@ -22,6 +22,8 @@ export const LIMITS = {
     /** Across all IPs, against guessing one password from many addresses; high, so a stranger cannot easily lock a student out. */
     loginAccount: { hits: 30, minutes: 60 },
     signup: { hits: 10, minutes: 60 },
+    /** Answer statistics: requests per IP, each carrying a batch of answers. */
+    answers: { hits: 120, minutes: 10 },
 };
 
 const KNOWN_IP_DAYS = 30;

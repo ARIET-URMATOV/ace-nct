@@ -9,6 +9,7 @@ import { useProgress } from "@/entities/progress/store/progressStore";
 import { MasteryBadge } from "@/entities/progress/ui/MasteryBadge";
 import { PracticeSession, type SessionSummary } from "@/features/practice/PracticeSession";
 import { useLocalize } from "@/shared/hooks/useLocalize";
+import { TaskStats } from "./TaskStats";
 
 const SESSION_SIZE = 5;
 
@@ -58,6 +59,7 @@ export const TaskPractice = ({ taskTypeId }: { taskTypeId: string }) => {
                 </nav>
                 <h1 className="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-graphite">{l(type.title)}</h1>
                 <p className="mt-2 text-pencil">{l(categories.find((c) => c.id === type.category)!.name)}</p>
+                <TaskStats taskTypeId={type.id} />
                 <div className="mt-3"><MasteryBadge level={mastery.level} /></div>
             </div>
 

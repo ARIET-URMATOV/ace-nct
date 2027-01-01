@@ -112,3 +112,14 @@ export const progress = pgTable("progress", {
     data: jsonb("data").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
 });
+
+/**
+ * How often each task type is solved: first unaided tries only, counted across all variants.
+ * No user ids or IPs: just two counters per type.
+ */
+export const answerStats = pgTable("answer_stats", {
+    taskTypeId: text("task_type_id").primaryKey(),
+    attempts: integer("attempts").notNull(),
+    correct: integer("correct").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});

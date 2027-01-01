@@ -1,5 +1,6 @@
 "use client"
 import { useSyncExternalStore } from "react";
+import { reportAttempt } from "@/entities/stats/client";
 import { recordAttempt } from "../model/engine";
 import { emptyProgress, type Attempt, type ProgressState } from "../model/types";
 
@@ -47,7 +48,10 @@ const commit = (next: ProgressState) => {
     listeners.forEach((l) => l());
 };
 
-export const saveAttempt = (attempt: Attempt) => commit(recordAttempt(getSnapshot(), attempt));
+export const saveAttempt = (attempt: Attempt) => {
+    void reportAttempt(attempt, getSnapshot().attempts);
+    commit(recordAttempt(getSnapshot(), attempt));
+};
 
 /** The progress in this browser right now. */
 export const getProgress = () => getSnapshot();

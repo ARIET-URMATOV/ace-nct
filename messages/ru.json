@@ -70,6 +70,7 @@
     "level": "Уровень",
     "number": "№",
     "masteredOf": "Освоено {done} из {total} типов задач",
-    "earned": "Ранг получен"
+    "earned": "Ранг получен",
+    "solveRate": "Решают верно {percent}% учеников · {attempts, plural, one {# попытка} few {# попытки} many {# попыток} other {# попытки}}"
   }
 }

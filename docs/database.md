@@ -14,6 +14,7 @@ bank for the API and for what comes next (accounts, progress on the server).
 | `sessions` | SHA-256 of each session token (the cookie holds the token itself), 30-day expiry |
 | `login_attempts` | failed sign-ins per email: five in a row lock the email for 15 minutes |
 | `progress` | each student's progress, the same structure the site keeps in the browser |
+| `answer_stats` | per task type: how many first, unaided answers and how many of them correct; no user ids or IPs |
 
 ## Set up once
 
@@ -71,6 +72,19 @@ All answers are JSON, cached by the CDN for an hour; 503 when `DATABASE_URL` is 
 
 The routes use Neon's HTTP driver: every query is one stateless request, so serverless functions
 never hold connections open.
+
+## Answer statistics
+
+Every task page shows how often students solve the task, e.g. "Решают верно 38% учеников · 1 240
+попыток", once a type has at least 30 attempts. Only the first try at a variant without hints
+counts; retries, mistake reviews, questions skipped in a mock exam and self-checked proofs do not.
+The browser batches answers and sends them a few seconds later or when the page is hidden
+(`src/entities/stats/client.ts`). No sign-in is needed; each IP may send 120 requests per 10 minutes.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/stats` | `[{taskTypeId, correct}]`, up to 50 → adds them to the counters; 429 over the limit |
+| `GET /api/stats/:taskTypeId` | `{attempts, correct}`, or `{attempts}` alone below 30; CDN-cached for 10 minutes |
 
 ## Changing the schema
 

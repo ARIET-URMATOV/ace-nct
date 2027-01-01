@@ -70,6 +70,7 @@
     "level": "Деңгээл",
     "number": "№",
     "masteredOf": "{total} маселе түрүнөн {done} өздөштүрүлдү",
-    "earned": "Ранг алынды"
+    "earned": "Ранг алынды",
+    "solveRate": "Окуучулардын {percent}% туура чыгарат · {attempts} аракет"
   }
 }

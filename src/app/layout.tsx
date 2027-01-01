@@ -21,7 +21,7 @@ const sourceSerif = Source_Serif_4({
 
 const ky = {
   title: "AceNCT — Экзамендерге даярдык",
-  description: "НЦТ, ЖРТ жана ОГЭге акысыз даярдык: темаларды ырааты менен үйрөнүү, ар бир катаны талдоо жана аралыктуу кайталоо.",
+  description: "ЖРТ жана ОГЭге акысыз даярдык: темаларды ырааты менен үйрөнүү, ар бир катаны талдоо жана аралыктуу кайталоо.",
 };
 
 export const generateMetadata = async (): Promise<Metadata> =>
@@ -32,13 +32,12 @@ export const generateMetadata = async (): Promise<Metadata> =>
 const metadata: Metadata = {
   metadataBase: new URL("https://acenct.com"),
   title: "AceNCT — Подготовка к экзаменам",
-  description: "Бесплатная подготовка к НЦТ, ОРТ и ОГЭ: последовательное изучение тем, разбор каждой ошибки и интервальное повторение.",
+  description: "Бесплатная подготовка к ОРТ и ОГЭ: последовательное изучение тем, разбор каждой ошибки и интервальное повторение.",
   icons: {
     icon: "/acenct-logo.svg"
   },
   keywords: [
     "подготовка к экзаменам",
-    "подготовка к НЦТ",
     "подготовка к ОРТ",
     "подготовка к ОГЭ",
     "тесты онлайн бесплатно",
@@ -71,7 +70,7 @@ const metadata: Metadata = {
     card: "summary_large_image",
     title: "AceNCT — Подготовка к экзаменам",
     description:
-      "Знания по предметам, которые работают на любом экзамене: НЦТ, ОРТ, ОГЭ.",
+      "Знания по предметам, которые работают на любом экзамене: ОРТ, ОГЭ.",
     images: ["/og-acenct-image.png"],
   },
 };

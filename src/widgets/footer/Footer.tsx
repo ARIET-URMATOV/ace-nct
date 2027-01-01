@@ -3,7 +3,7 @@ import { getLocalize, L } from '@/shared/lib/text';
 
 // TODO: replace with the real accounts before launch.
 const socialLinks = [
-    { name: 'Telegram', href: 'https://t.me/your_channel' },
+    { name: 'Telegram', href: 'https://t.me/acenct' },
     { name: 'Instagram', href: 'https://instagram.com' },
     { name: 'TikTok', href: 'https://tiktok.com' },
     { name: 'YouTube', href: 'https://youtube.com' },
@@ -22,7 +22,7 @@ const Footer = async () => {
                 <div className='max-w-sm'>
                     <p className='font-serif text-2xl font-semibold'>AceNCT</p>
                     <p className='mt-3 leading-relaxed text-on-band/75'>
-                        {t("Бесплатная подготовка к НЦТ, ОРТ и ОГЭ: последовательное изучение тем, разбор ошибок и повторение.", "НЦТ, ЖРТ жана ОГЭге акысыз даярдык: темаларды ырааты менен үйрөнүү, каталарды талдоо жана кайталоо.")}
+                        {t("Бесплатная подготовка к ОРТ и ОГЭ: последовательное изучение тем, разбор ошибок и повторение.", "ЖРТ жана ОГЭге акысыз даярдык: темаларды ырааты менен үйрөнүү, каталарды талдоо жана кайталоо.")}
                     </p>
                 </div>
 

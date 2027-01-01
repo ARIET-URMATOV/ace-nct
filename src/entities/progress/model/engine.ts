@@ -141,9 +141,17 @@ export const dayKey = (time: number | Date) => {
 
 export const getPracticeDays = (attempts: Attempt[]) => new Set(attempts.map((a) => dayKey(a.at)));
 
+/** Practice days in a row that earn one streak freeze. */
+export const FREEZE_EVERY = 7;
+/** Freezes kept in reserve at most. */
+export const MAX_FREEZES = 2;
+
 /**
- * Consecutive practice days. The current streak is still alive if the student
- * practised yesterday but not yet today.
+ * Consecutive practice days, with streak freezes. Every FREEZE_EVERY practice days in a row earn a
+ * freeze (at most MAX_FREEZES in reserve); a missed day spends one instead of breaking the streak,
+ * and does not add to its length. With no freeze left the streak breaks and the reserve is lost.
+ * The current streak is still alive if the student practised yesterday but not yet today.
+ * Everything is derived from the practice days, so two devices always agree.
  */
 export const getStreaks = (days: Set<string>, now: number) => {
     const shift = (key: string, by: number) => {
@@ -151,21 +159,33 @@ export const getStreaks = (days: Set<string>, now: number) => {
         return dayKey(new Date(y, m - 1, d + by));
     };
 
-    let best = 0;
-    for (const day of days) {
-        if (days.has(shift(day, -1))) continue;
-        let length = 1;
-        while (days.has(shift(day, length))) length++;
-        best = Math.max(best, length);
-    }
-
     const today = dayKey(now);
-    let cursor = days.has(today) ? today : shift(today, -1);
+    const frozen = new Set<string>();
     let current = 0;
-    while (days.has(cursor)) {
-        current++;
-        cursor = shift(cursor, -1);
+    let best = 0;
+    let freezes = 0;
+    let sinceEarned = 0;
+    if (days.size === 0) return { current, best, freezes, frozen };
+
+    // Today counts once practised; until then it cannot break or freeze anything.
+    const last = days.has(today) ? today : shift(today, -1);
+    for (let day = [...days].sort()[0]; day <= last; day = shift(day, 1)) {
+        if (days.has(day)) {
+            current++;
+            best = Math.max(best, current);
+            if (++sinceEarned === FREEZE_EVERY) {
+                freezes = Math.min(MAX_FREEZES, freezes + 1);
+                sinceEarned = 0;
+            }
+        } else if (current > 0 && freezes > 0) {
+            freezes--;
+            frozen.add(day);
+        } else {
+            current = 0;
+            freezes = 0;
+            sinceEarned = 0;
+        }
     }
 
-    return { current, best };
+    return { current, best, freezes, frozen };
 };

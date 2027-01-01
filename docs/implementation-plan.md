@@ -33,7 +33,8 @@ are filters over one shared skill bank, not separate products.
        recommends a starting topic. Answers count toward mastery but never enter the mistakes notebook.
 10. [x] Daily plan on the course page: due reviews + one session on the next topic (first one not
        mastered whose base is solid), ticked off automatically; optional exam date with days left and
-       topics per week needed. Not done yet: streak freeze.
+       topics per week needed. Streak freezes: every 7 days in a row earn one (2 at most), a missed day
+       spends one instead of breaking the streak; derived from practice days, so devices agree.
 11. [x] Russian / Kyrgyz language switch: cookie-based switch in the header; the whole interface and
        the ОРТ / ОГЭ generators are bilingual. Kyrgyz drafts still need a native teacher's review
        (`docs/kyrgyz-review.csv`).

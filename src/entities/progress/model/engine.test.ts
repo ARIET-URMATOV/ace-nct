@@ -159,7 +159,7 @@ describe("streaks", () => {
     });
 
     it("counts the current streak up to today", () => {
-        expect(getStreaks(days(25, 26, 27, 28), at(28))).toEqual({ current: 4, best: 4 });
+        expect(getStreaks(days(25, 26, 27, 28), at(28))).toMatchObject({ current: 4, best: 4 });
     });
 
     it("keeps the streak alive until the end of today", () => {
@@ -167,11 +167,49 @@ describe("streaks", () => {
     });
 
     it("breaks the streak after a missed day, but remembers the best", () => {
-        expect(getStreaks(days(20, 21, 22, 25), at(28))).toEqual({ current: 0, best: 3 });
+        expect(getStreaks(days(20, 21, 22, 25), at(28))).toMatchObject({ current: 0, best: 3 });
+    });
+
+    const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+    it("earns a freeze for every 7 days in a row, at most 2 in reserve", () => {
+        expect(getStreaks(days(...range(1, 6)), at(6)).freezes).toBe(0);
+        expect(getStreaks(days(...range(1, 7)), at(7)).freezes).toBe(1);
+        expect(getStreaks(days(...range(1, 14)), at(14)).freezes).toBe(2);
+        expect(getStreaks(days(...range(1, 21)), at(21)).freezes).toBe(2);
+    });
+
+    it("spends a freeze on a missed day instead of breaking the streak; the frozen day adds nothing", () => {
+        const s = getStreaks(days(...range(1, 7), 9, 10), at(10));
+        expect(s).toMatchObject({ current: 9, best: 9, freezes: 0 });
+        expect([...s.frozen]).toEqual(["2026-11-08"]);
+    });
+
+    it("breaks the streak and loses the reserve when the freezes run out", () => {
+        // 14 days earn 2 freezes; days 15–17 are missed: two are frozen, the third breaks the streak.
+        const s = getStreaks(days(...range(1, 14), 18, 19), at(19));
+        expect(s).toMatchObject({ current: 2, best: 14, freezes: 0 });
+        expect([...s.frozen]).toEqual(["2026-11-15", "2026-11-16"]);
+    });
+
+    it("does not spend a freeze on today before the student has practised", () => {
+        const s = getStreaks(days(...range(1, 7)), at(8, 9));
+        expect(s).toMatchObject({ current: 7, freezes: 1 });
+        expect(s.frozen.size).toBe(0);
+    });
+
+    it("spends a freeze on yesterday when it was missed, keeping the streak alive today", () => {
+        const s = getStreaks(days(...range(1, 7)), at(9, 9));
+        expect(s).toMatchObject({ current: 7, freezes: 0 });
+        expect([...s.frozen]).toEqual(["2026-11-08"]);
+    });
+
+    it("is empty without practice", () => {
+        expect(getStreaks(new Set(), at(1))).toMatchObject({ current: 0, best: 0, freezes: 0 });
     });
 
     it("crosses month boundaries", () => {
         const d = getPracticeDays([new Date(2026, 9, 31, 12).getTime(), new Date(2026, 10, 1, 12).getTime()].map((t) => attempt({ at: t })));
-        expect(getStreaks(d, new Date(2026, 10, 1, 18).getTime())).toEqual({ current: 2, best: 2 });
+        expect(getStreaks(d, new Date(2026, 10, 1, 18).getTime())).toMatchObject({ current: 2, best: 2 });
     });
 });

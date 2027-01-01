@@ -1,8 +1,8 @@
 "use client"
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Snowflake } from "lucide-react";
 import { getQuestionsForSkill, getSkillsForSubject } from "@/entities/content";
-import { dayKey, getPracticeDays, getSolvedByDifficulty, getStreaks } from "@/entities/progress";
+import { dayKey, FREEZE_EVERY, getPracticeDays, getSolvedByDifficulty, getStreaks, MAX_FREEZES } from "@/entities/progress";
 import { useProgress } from "@/entities/progress/store/progressStore";
 import { useNow } from "@/shared/hooks/useNow";
 import { plural } from "@/shared/lib/plural";
@@ -102,34 +102,48 @@ const Calendar = () => {
                         const date = new Date(first.getFullYear(), first.getMonth(), i + 1);
                         const key = dayKey(date);
                         const done = practiced.has(key);
+                        const frozen = streaks.frozen.has(key);
                         const isToday = key === todayKey;
                         return (
                             <li
                                 key={key}
-                                className={`aspect-square grid place-items-center tabular-nums ${
-                                    done ? "bg-pen text-on-pen font-semibold" : "text-graphite"
+                                className={`relative aspect-square grid place-items-center tabular-nums ${
+                                    done ? "bg-pen text-on-pen font-semibold" : frozen ? "bg-gold-soft text-graphite" : "text-graphite"
                                 } ${isToday ? "outline outline-2 -outline-offset-2 outline-graphite" : ""}`}
                             >
-                                <span className="sr-only">{done ? l(L("Занимались: ", "Машыктыңыз: ")) : ""}</span>
+                                <span className="sr-only">
+                                    {done ? l(L("Занимались: ", "Машыктыңыз: ")) : frozen ? l(L("Заморозка: ", "Тоңдуруу: ")) : ""}
+                                </span>
                                 {i + 1}
+                                {frozen && <Snowflake className="absolute top-0.5 right-0.5 w-2.5 h-2.5 text-gold" aria-hidden="true" />}
                             </li>
                         );
                     })}
                 </ol>
             </div>
 
-            <dl className="grid grid-cols-2 border-t border-rule">
+            <dl className="grid grid-cols-3 border-t border-rule">
                 <div className="px-4 py-3 border-r border-rule">
                     <dt className="text-xs text-pencil">{l(L("Текущая серия", "Учурдагы катар"))}</dt>
                     <dd className="mt-1 font-semibold text-graphite">{l(days(streaks.current))}</dd>
                 </div>
-                <div className="px-4 py-3">
+                <div className="px-4 py-3 border-r border-rule">
                     <dt className="text-xs text-pencil">{l(L("Лучшая серия", "Эң мыкты катар"))}</dt>
                     <dd className="mt-1 font-semibold text-graphite">{l(days(streaks.best))}</dd>
                 </div>
+                <div className="px-4 py-3">
+                    <dt className="text-xs text-pencil">{l(L("Заморозки", "Тоңдуруулар"))}</dt>
+                    <dd className="mt-1 inline-flex items-center gap-1.5 font-semibold text-graphite tabular-nums">
+                        <Snowflake className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
+                        {streaks.freezes} / {MAX_FREEZES}
+                    </dd>
+                </div>
             </dl>
             <p className="border-t border-rule px-4 py-3 text-xs leading-relaxed text-pencil">
-                {l(L("Решайте хотя бы одну задачу в день, чтобы серия не прерывалась.", "Катар үзүлбөшү үчүн күнүнө жок дегенде бир маселе чыгарыңыз."))}
+                {l(L(
+                    `Решайте хотя бы одну задачу в день, чтобы серия не прерывалась. За каждые ${FREEZE_EVERY} дней подряд даётся заморозка: она сохранит серию, если вы пропустите день. В запасе — не больше ${MAX_FREEZES}.`,
+                    `Катар үзүлбөшү үчүн күнүнө жок дегенде бир маселе чыгарыңыз. Ар бир ${FREEZE_EVERY} күн катары менен бир тоңдуруу берилет: бир күн өткөрүп жиберсеңиз, ал катарды сактап калат. Запаста — ${MAX_FREEZES}ден ашпайт.`,
+                ))}
             </p>
         </section>
     );

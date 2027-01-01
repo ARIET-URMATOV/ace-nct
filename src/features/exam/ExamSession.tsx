@@ -63,6 +63,12 @@ const text = {
 /** The number shown to the student: as in the real exam when it has one, otherwise from 1. */
 const numberOf = (spec: ExamSpec, index: number) => index + (spec.firstNumber ?? 1);
 
+/** "Задание 20" when the exam keeps the real numbering, otherwise "Задача 3". */
+const taskName = (spec: ExamSpec, index: number) => {
+    const n = numberOf(spec, index);
+    return spec.firstNumber ? L(`Задание ${n}`, `${n}-тапшырма`) : L(`Задача ${n}`, `${n}-маселе`);
+};
+
 /** The student's answer as text, for the review. */
 const answerText = (q: ExamQuestion, a: Submission | undefined, l: (t: Localized) => string) => {
     if (!a) return undefined;
@@ -279,7 +285,7 @@ const Running = ({ spec, run, questions }: { spec: ExamSpec; run: ExamRun; quest
                                             type="button"
                                             onClick={() => go(i)}
                                             aria-current={i === index ? "step" : undefined}
-                                            aria-label={l(L(`Задача ${numberOf(spec, i)}`, `${numberOf(spec, i)}-маселе`))}
+                                            aria-label={l(taskName(spec, i))}
                                             className={`relative w-full aspect-square text-sm tabular-nums border ${
                                                 hasAnswer(x, run.answers) ? "bg-pen border-pen text-on-pen"
                                                     : isSelfChecked(x) ? "border-dashed border-pencil text-graphite"
@@ -308,7 +314,12 @@ const Running = ({ spec, run, questions }: { spec: ExamSpec; run: ExamRun; quest
                     {confirming ? (
                         <div className="space-y-3" role="alertdialog" aria-label={l(text.finish)}>
                             <p className="text-sm text-graphite">
-                                {unanswered > 0
+                                {unanswered === 1
+                                    ? l(L(
+                                        "Без ответа 1 задача: она будет засчитана как ошибка. Завершить тест?",
+                                        "1 маселе жоопсуз калды: ал ката катары эсептелет. Тестти аяктайсызбы?",
+                                    ))
+                                    : unanswered > 1
                                     ? l(L(
                                         `Без ответа ${unanswered} ${plural(unanswered, ["задача", "задачи", "задач"])}: они будут засчитаны как ошибки. Завершить тест?`,
                                         `${unanswered} маселе жоопсуз калды: алар ката катары эсептелет. Тестти аяктайсызбы?`,
@@ -330,7 +341,7 @@ const Running = ({ spec, run, questions }: { spec: ExamSpec; run: ExamRun; quest
                 <div className="flex items-baseline justify-between gap-4 border-b border-rule px-5 sm:px-6 py-3 text-sm">
                     <span className="font-semibold text-graphite">
                         {spec.firstNumber
-                            ? l(L(`Задание ${num}`, `${num}-тапшырма`))
+                            ? l(taskName(spec, index))
                             : l(L(`Задача ${num} из ${questions.length}`, `${questions.length} маселенин ${num}-си`))}
                     </span>
                     <span className="text-pencil">{l(spec.parts[current.part].title)}</span>
@@ -368,6 +379,8 @@ const Results = ({ spec, run, questions, onAgain }: { spec: ExamSpec; run: ExamR
     const seconds = Math.floor((spent % 60_000) / 1000);
     const percent = Math.round((score.correct / score.total) * 100);
     const typeTitle = (id: string): Localized => getTaskType(id)?.title ?? { ru: id };
+    /** A topic whose proof is not yet self-checked has no score to show. */
+    const pendingTypes = new Set(questions.filter((q) => isSelfChecked(q) && !hasAnswer(q, run.answers)).map((q) => q.taskTypeId));
 
     return (
         <div className="space-y-10">
@@ -412,7 +425,13 @@ const Results = ({ spec, run, questions, onAgain }: { spec: ExamSpec; run: ExamR
                         </tr>
                     </thead>
                     <tbody>
-                        {score.byType.map((t) => (
+                        {score.byType.map((t) => pendingTypes.has(t.taskTypeId) ? (
+                            <tr key={t.taskTypeId} className="border-b border-rule">
+                                <th scope="row" className="py-2.5 pr-4 font-normal text-graphite">{l(typeTitle(t.taskTypeId))}</th>
+                                <td className="py-2.5 pr-4 text-right text-sm text-gold">{l(text.pending)}</td>
+                                <td />
+                            </tr>
+                        ) : (
                             <tr key={t.taskTypeId} className="border-b border-rule">
                                 <th scope="row" className="py-2.5 pr-4 font-normal text-graphite">{l(typeTitle(t.taskTypeId))}</th>
                                 <td className={`py-2.5 pr-4 text-right tabular-nums ${t.correct < t.total ? "text-redpen" : "text-pen"}`}>{t.correct} / {t.total}</td>

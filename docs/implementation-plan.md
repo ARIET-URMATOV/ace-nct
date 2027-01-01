@@ -1,14 +1,14 @@
 # Implementation plan
 
-Free, students-only platform that builds real subject skill. Exams (НЦТ, ОРТ, ОГЭ, later SAT)
+Free, students-only platform that builds real subject skill. Exams (ОРТ, ОГЭ, ЕГЭ, later SAT)
 are filters over one shared skill bank, not separate products.
 
 ## Decisions
 
 - **Questions are tagged by skill, never by exam.** An exam profile is a list of skills plus a format.
-- **Local-first for now.** Content lives in TypeScript files in the repo; progress lives in the
-  browser (`localStorage`). No accounts or database until the learning loop is proven. The progress
-  engine is pure functions, so moving storage to a server later only replaces the store.
+- **Local-first, synced when signed in.** Content lives in TypeScript files in the repo; progress
+  lives in the browser (`localStorage`) and, for signed-in students, is merged into Neon
+  (see `docs/database.md`). The progress engine is pure functions, so the store is the only seam.
 - **Content is localized** as `{ ru, ky? }`. Kyrgyz falls back to Russian until a native speaker
   writes it.
 - **Mastery must be earned honestly**: a correct answer marked as a guess or solved with hints
@@ -24,7 +24,7 @@ are filters over one shared skill bank, not separate products.
        theory card. Route `/practice/[skillId]`.
 5. [x] Subjects list and skill map with mastery levels: `/subjects`, `/subjects/[subjectId]`.
 6. [x] Mistakes notebook (due reviews): `/review`.
-7. [x] Landing copy: general exam preparation instead of НЦТ only.
+7. [x] Landing copy: general exam preparation instead of a single exam.
 8. [x] Course roadmap (React Flow, `@xyflow/react`) on `/subjects/[subjectId]`: topics as a
        clickable dependency map with mastery bars, solved tasks by difficulty, practice calendar
        and streaks (`src/features/roadmap`).
@@ -34,9 +34,12 @@ are filters over one shared skill bank, not separate products.
 10. [x] Daily plan on the course page: due reviews + one session on the next topic (first one not
        mastered whose base is solid), ticked off automatically; optional exam date with days left and
        topics per week needed. Not done yet: streak freeze.
-11. [~] Russian / Kyrgyz language switch: cookie-based switch in the header, task content and the
-       practice card are bilingual. Not done yet: the rest of the interface (menus, page texts).
-12. [x] Grades after "Основа": Shodan (1-Dan, olympiad / ОРТ), Nidan (2-Dan, ОГЭ / ЕГЭ), Sandan (3-Dan) later.
+11. [x] Russian / Kyrgyz language switch: cookie-based switch in the header; the whole interface and
+       the ОРТ / ОГЭ generators are bilingual. Kyrgyz drafts still need a native teacher's review
+       (`docs/kyrgyz-review.csv`).
+12. [x] Grades after "Основа": Shodan (1-Dan, olympiad / ОРТ), Nidan (2-Dan, ОГЭ / ЕГЭ part 2, verified
+       by sympy), Sandan (3-Dan, 11 olympiad types, verified by exhaustive search). Drawings for graphs,
+       geometry figures and boards.
        Rank names and numbering always stay in English.
        Pages `/subjects/[subjectId]/grades/[gradeId]` and `/tasks/[taskTypeId]`.
 13. [x] ЦООМО bank: all 72 olympiad tasks from `tsoomo-olympiad.json` as Shodan tasks, with answer keys
@@ -46,8 +49,11 @@ are filters over one shared skill bank, not separate products.
        numbers, Russian and Kyrgyz; each checked on 300 seeds and against an independent solution.
 15. [x] Formulas with KaTeX; free answers evaluated as expressions (`4√13`, `1 + 3π/2`, `33 1/3`).
 16. [ ] Second subject (Russian language).
-17. [ ] Question reports and per-question answer statistics.
-18. [ ] Accounts + server storage (sync local progress on first sign-in).
+17. [~] Question reports and per-question answer statistics. Done: "report an error" on every task
+       (mailto). Not done yet: answer statistics.
+18. [x] Accounts + server storage: email and password, rate-limited sign-in, progress merged across
+       devices. Task bank in Neon behind read-only API routes.
 19. [ ] Sharing: progress cards, 1-on-1 duels, weekly leagues.
-20. [ ] Exam profiles and mock exams in the real format (НЦТ, ОРТ, ОГЭ); English for SAT.
+20. [~] Exam profiles and mock exams in the real format. Done: timed ОРТ math (`/exam/ort-math`).
+       Not done yet: ОГЭ; English for SAT.
 21. [ ] PWA / offline, Telegram bot reminders.

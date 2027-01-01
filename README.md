@@ -20,8 +20,8 @@ AceNCT aims to transform exam preparation from passive memorization into an acti
 - Next.js
 - TypeScript
 - React
-- Prisma
-- PostgreSQL
+- Drizzle ORM
+- PostgreSQL (Neon)
 - TailwindCSS
 
 ## Vision

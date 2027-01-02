@@ -25,6 +25,8 @@ export const LIMITS = {
     /** Answer statistics, counted in answers, not requests: per IP, and per IP for one task type. */
     answers: { hits: 300, minutes: 10 },
     answersPerType: { hits: 40, minutes: 60 },
+    /** Creating and accepting duels, per IP. */
+    duels: { hits: 30, minutes: 60 },
 };
 
 const KNOWN_IP_DAYS = 30;

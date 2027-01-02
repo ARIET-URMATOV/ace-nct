@@ -3,7 +3,8 @@
     "header": {
       "homeTitle": "Главная",
       "subjectsTitle": "Предметы",
-      "reviewTitle": "Тетрадь ошибок"
+      "reviewTitle": "Тетрадь ошибок",
+      "duelTitle": "Дуэль"
     },
     "buttons": {
       "login": "Войти",

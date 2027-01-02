@@ -3,7 +3,8 @@
     "header": {
       "homeTitle": "Башкы бет",
       "subjectsTitle": "Предметтер",
-      "reviewTitle": "Каталар дептери"
+      "reviewTitle": "Каталар дептери",
+      "duelTitle": "Дуэль"
     },
     "buttons": {
       "login": "Кирүү",

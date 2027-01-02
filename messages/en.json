@@ -3,7 +3,8 @@
     "header": {
       "homeTitle": "Home",
       "subjectsTitle": "Subjects",
-      "reviewTitle": "Mistakes notebook"
+      "reviewTitle": "Mistakes notebook",
+      "duelTitle": "Duel"
     },
     "buttons": {
       "login": "Log in",

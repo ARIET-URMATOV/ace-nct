@@ -15,6 +15,7 @@ const navLinks = [
     { href: "/", key: "header.homeTitle" },
     { href: "/subjects", key: "header.subjectsTitle" },
     { href: "/review", key: "header.reviewTitle" },
+    { href: "/duel", key: "header.duelTitle" },
 ] as const;
 
 const Header = () => {
@@ -36,14 +37,14 @@ const Header = () => {
                     <span className="hidden md:block text-sm text-pencil">{l(L("Подготовка к экзаменам", "Экзамендерге даярдык"))}</span>
                 </Link>
 
-                <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0" aria-label={l(L("Основная навигация", "Негизги навигация"))}>
-                    <ul className="flex items-center gap-7">
+                <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0 overflow-x-auto" aria-label={l(L("Основная навигация", "Негизги навигация"))}>
+                    <ul className="flex items-center gap-4 sm:gap-7">
                         {navLinks.map((link) => (
                             <li key={link.href}>
                                 <Link
                                     href={link.href}
                                     aria-current={isActive(link.href) ? "page" : undefined}
-                                    className="block py-3 md:py-5 text-[15px] text-pencil border-b-2 border-transparent hover:text-graphite aria-[current=page]:text-graphite aria-[current=page]:border-pen"
+                                    className="block whitespace-nowrap py-3 md:py-5 text-sm sm:text-[15px] text-pencil border-b-2 border-transparent hover:text-graphite aria-[current=page]:text-graphite aria-[current=page]:border-pen"
                                 >
                                     {t(link.key)}
                                 </Link>

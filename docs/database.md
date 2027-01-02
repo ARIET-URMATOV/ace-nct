@@ -15,6 +15,7 @@ bank for the API and for what comes next (accounts, progress on the server).
 | `login_attempts` | failed sign-ins per email: five in a row lock the email for 15 minutes |
 | `progress` | each student's progress, the same structure the site keeps in the browser |
 | `answer_stats` | per task type: how many first, unaided answers and how many of them correct; no user ids or IPs |
+| `duels`, `duel_players` | duels: format, seed, a week's expiry; each player's name, SHA-256 of their token, server start time, answers and checked score |
 
 ## Set up once
 
@@ -87,6 +88,21 @@ at most 10 answers for one task type in a batch.
 | --- | --- |
 | `POST /api/stats` | `[{taskTypeId, correct}]`, up to 50 → adds them to the counters; 429 over the IP limit (over the per-type limit those answers are dropped) |
 | `GET /api/stats/:taskTypeId` | `{attempts, correct}`, or `{attempts}` alone below 30; CDN-cached for 10 minutes |
+
+## Duels
+
+Two students solve the same generated tasks (`src/features/duel`). No accounts: each player gets a
+random token kept in the browser, and the database stores only its hash. The seed is told to a player
+only when they start, the clock is the server's, and the server rebuilds the tasks from the seed and
+checks every answer itself, so a result cannot be made up in the browser. Scores stay hidden until both
+players have one (or the other can no longer get one). Creating and accepting duels is limited to 30 an
+hour per IP; duels are deleted a week after they expire.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/duels` | `{format, name}` → `{id, token, slot}` |
+| `GET /api/duels/:id` | the duel; the player's token goes in the `X-Duel-Token` header |
+| `POST /api/duels/:id` | `{action: "join", name}`, `{action: "start", token}` → seed, `{action: "finish", token, answers}` → score |
 
 ## Changing the schema
 

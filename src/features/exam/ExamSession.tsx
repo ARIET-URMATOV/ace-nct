@@ -11,7 +11,7 @@ import { useLocalize } from "@/shared/hooks/useLocalize";
 import { L } from "@/shared/lib/bilingual";
 import { plural } from "@/shared/lib/plural";
 import { MathText } from "@/shared/ui/MathText";
-import { buildExam, deadline, formatClock, getExam, hasAnswer, isRight, isSelfChecked, scoreExam, type ExamQuestion, type ExamRun, type ExamSpec } from "./model";
+import { buildExam, deadline, formatClock, getExam, hasAnswer, isRight, isSelfChecked, scoreExam, type ExamAnswers, type ExamQuestion, type ExamRun, type ExamSpec } from "./model";
 import { getRun, setRun, useExamRun } from "./store";
 
 const primary = "px-5 py-2.5 rounded-sm bg-pen text-on-pen font-medium text-center hover:opacity-90 disabled:opacity-40";
@@ -70,7 +70,7 @@ const taskName = (spec: ExamSpec, index: number) => {
 };
 
 /** The student's answer as text, for the review. */
-const answerText = (q: ExamQuestion, a: Submission | undefined, l: (t: Localized) => string) => {
+export const answerText = (q: ExamQuestion, a: Submission | undefined, l: (t: Localized) => string) => {
     if (!a) return undefined;
     if (a.kind === "choice" && isChoice(q.question)) return l(q.question.options.find((o) => o.id === a.optionId)?.text ?? { ru: a.optionId });
     if (a.kind === "fields") return a.inputs.join("; ");
@@ -164,7 +164,7 @@ const Clock = ({ spec, run, questions }: { spec: ExamSpec; run: ExamRun; questio
 const input = "w-full min-w-0 px-3 py-2 border border-rule bg-sheet text-lg text-graphite focus:border-graphite";
 
 /** The answer area during the exam, by question kind. Nothing is checked until the end. */
-const AnswerInput = ({ q, answer, onChange }: { q: ExamQuestion; answer: Submission | undefined; onChange: (a: Submission | null) => void }) => {
+export const AnswerInput = ({ q, answer, onChange }: { q: ExamQuestion; answer: Submission | undefined; onChange: (a: Submission | null) => void }) => {
     const t = useTranslations("Task");
     const l = useLocalize();
     const question = q.question;
@@ -370,6 +370,85 @@ const Running = ({ spec, run, questions }: { spec: ExamSpec; run: ExamRun; quest
     );
 };
 
+/** Every question with the student's answer, the right one and the explanation. */
+export const ExamReview = ({ spec, questions, answers }: { spec: ExamSpec; questions: ExamQuestion[]; answers: ExamAnswers }) => {
+    const l = useLocalize();
+    const typeTitle = (id: string): Localized => getTaskType(id)?.title ?? { ru: id };
+    return (
+        <section aria-labelledby="exam-review">
+            <h2 id="exam-review" className="mb-4 font-serif text-2xl font-semibold text-graphite">{l(text.review)}</h2>
+            <ol className="border-t-2 border-graphite">
+                {questions.map((x, i) => {
+                    const answer = answers[x.question.id];
+                    const status = isSelfChecked(x) && !hasAnswer(x, answers) ? "pending"
+                        : !hasAnswer(x, answers) ? "none" : isRight(x, answers) ? "right" : "wrong";
+                    const check = answer && hasAnswer(x, answers) ? checkAnswer(x.question, answer) : null;
+                    const mistake = check?.status === "wrong" ? check.explanation : undefined;
+                    const mine = answerText(x, answer, l);
+                    return (
+                        <li key={x.question.id} className="border-b border-rule">
+                            <details className="group" open={status === "pending" || undefined}>
+                                <summary className="flex cursor-pointer list-none items-baseline gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                                    <span className="w-8 tabular-nums text-pencil">{numberOf(spec, i)}.</span>
+                                    <span className="flex-1 text-graphite group-hover:text-pen">{l(typeTitle(x.taskTypeId))}</span>
+                                    <span className={`text-sm ${status === "right" ? "text-pen" : status === "wrong" ? "text-redpen" : status === "pending" ? "text-gold" : "text-pencil"}`}>
+                                        {l(text[status])}
+                                    </span>
+                                </summary>
+                                <div className="pb-6 pl-12 space-y-5">
+                                    <Statement question={x.question} promptId={`review-${x.question.id}`} />
+                                    {isChoice(x.question) ? (
+                                        <ul className="space-y-1.5">
+                                            {x.question.options.map((o) => {
+                                                const correct = isChoice(x.question) && o.id === x.question.correctOptionId;
+                                                const chosen = answer?.kind === "choice" && o.id === answer.optionId;
+                                                return (
+                                                    <li
+                                                        key={o.id}
+                                                        className={`flex flex-wrap gap-x-3 px-3 py-2 border ${correct ? "border-pen bg-pen-soft" : chosen ? "border-redpen bg-redpen-soft" : "border-rule"}`}
+                                                    >
+                                                        <span className="w-6 text-pencil">{o.id})</span>
+                                                        <span className="text-graphite"><MathText text={l(o.text)} /></span>
+                                                        {(correct || chosen) && (
+                                                            <span className="ml-auto text-sm text-pencil">
+                                                                {[chosen && l(text.yourAnswer), correct && l(text.correctAnswer)].filter(Boolean).join(", ")}
+                                                            </span>
+                                                        )}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    ) : mine !== undefined && (
+                                        <p className={`px-3 py-2 border ${status === "right" ? "border-pen bg-pen-soft" : "border-redpen bg-redpen-soft"}`}>
+                                            <span className="text-sm text-pencil">{l(text.yourAnswer)}: </span>
+                                            <span className="text-graphite">{mine}</span>
+                                        </p>
+                                    )}
+                                    {mistake && (
+                                        <p className="border-l-2 border-redpen pl-4 leading-relaxed text-graphite">
+                                            <MathText text={l(mistake)} />
+                                        </p>
+                                    )}
+                                    <Explanation question={x.question} />
+                                    {status === "pending" && (
+                                        <div className="space-y-3 border-t border-rule pt-4">
+                                            <p className="text-pencil">{l(text.selfCheck)}</p>
+                                            <div className="grid grid-cols-2 gap-3 sm:flex">
+                                                <button type="button" onClick={() => markProof(spec, x, false)} className={secondary}>{l(text.proofWrong)}</button>
+                                                <button type="button" onClick={() => markProof(spec, x, true)} className={primary}>{l(text.proofRight)}</button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </details>
+                        </li>
+                    );
+                })}
+            </ol>
+        </section>
+    );
+};
+
 const Results = ({ spec, run, questions, onAgain }: { spec: ExamSpec; run: ExamRun; questions: ExamQuestion[]; onAgain: () => void }) => {
     const l = useLocalize();
     const score = scoreExam(spec, questions, run.answers);
@@ -446,77 +525,7 @@ const Results = ({ spec, run, questions, onAgain }: { spec: ExamSpec; run: ExamR
                 </table>
             </div>
 
-            <section aria-labelledby="exam-review">
-                <h2 id="exam-review" className="mb-4 font-serif text-2xl font-semibold text-graphite">{l(text.review)}</h2>
-                <ol className="border-t-2 border-graphite">
-                    {questions.map((x, i) => {
-                        const answer = run.answers[x.question.id];
-                        const status = isSelfChecked(x) && !hasAnswer(x, run.answers) ? "pending"
-                            : !hasAnswer(x, run.answers) ? "none" : isRight(x, run.answers) ? "right" : "wrong";
-                        const check = answer && hasAnswer(x, run.answers) ? checkAnswer(x.question, answer) : null;
-                        const mistake = check?.status === "wrong" ? check.explanation : undefined;
-                        const mine = answerText(x, answer, l);
-                        return (
-                            <li key={x.question.id} className="border-b border-rule">
-                                <details className="group" open={status === "pending" || undefined}>
-                                    <summary className="flex cursor-pointer list-none items-baseline gap-4 py-3 [&::-webkit-details-marker]:hidden">
-                                        <span className="w-8 tabular-nums text-pencil">{numberOf(spec, i)}.</span>
-                                        <span className="flex-1 text-graphite group-hover:text-pen">{l(typeTitle(x.taskTypeId))}</span>
-                                        <span className={`text-sm ${status === "right" ? "text-pen" : status === "wrong" ? "text-redpen" : status === "pending" ? "text-gold" : "text-pencil"}`}>
-                                            {l(text[status])}
-                                        </span>
-                                    </summary>
-                                    <div className="pb-6 pl-12 space-y-5">
-                                        <Statement question={x.question} promptId={`review-${x.question.id}`} />
-                                        {isChoice(x.question) ? (
-                                            <ul className="space-y-1.5">
-                                                {x.question.options.map((o) => {
-                                                    const correct = isChoice(x.question) && o.id === x.question.correctOptionId;
-                                                    const chosen = answer?.kind === "choice" && o.id === answer.optionId;
-                                                    return (
-                                                        <li
-                                                            key={o.id}
-                                                            className={`flex flex-wrap gap-x-3 px-3 py-2 border ${correct ? "border-pen bg-pen-soft" : chosen ? "border-redpen bg-redpen-soft" : "border-rule"}`}
-                                                        >
-                                                            <span className="w-6 text-pencil">{o.id})</span>
-                                                            <span className="text-graphite"><MathText text={l(o.text)} /></span>
-                                                            {(correct || chosen) && (
-                                                                <span className="ml-auto text-sm text-pencil">
-                                                                    {[chosen && l(text.yourAnswer), correct && l(text.correctAnswer)].filter(Boolean).join(", ")}
-                                                                </span>
-                                                            )}
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        ) : mine !== undefined && (
-                                            <p className={`px-3 py-2 border ${status === "right" ? "border-pen bg-pen-soft" : "border-redpen bg-redpen-soft"}`}>
-                                                <span className="text-sm text-pencil">{l(text.yourAnswer)}: </span>
-                                                <span className="text-graphite">{mine}</span>
-                                            </p>
-                                        )}
-                                        {mistake && (
-                                            <p className="border-l-2 border-redpen pl-4 leading-relaxed text-graphite">
-                                                <MathText text={l(mistake)} />
-                                            </p>
-                                        )}
-                                        <Explanation question={x.question} />
-                                        {status === "pending" && (
-                                            <div className="space-y-3 border-t border-rule pt-4">
-                                                <p className="text-pencil">{l(text.selfCheck)}</p>
-                                                <div className="grid grid-cols-2 gap-3 sm:flex">
-                                                    <button type="button" onClick={() => markProof(spec, x, false)} className={secondary}>{l(text.proofWrong)}</button>
-                                                    <button type="button" onClick={() => markProof(spec, x, true)} className={primary}>{l(text.proofRight)}</button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </details>
-                            </li>
-                        );
-                    })}
-                </ol>
-            </section>
+            <ExamReview spec={spec} questions={questions} answers={run.answers} />
         </div>
     );
 };

@@ -123,3 +123,33 @@ export const answerStats = pgTable("answer_stats", {
     correct: integer("correct").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
 });
+
+/**
+ * Duels: two students solve the same generated tasks, and the server checks both. No accounts:
+ * each player holds a random token in the browser; only its SHA-256 is stored. A duel expires after a week.
+ */
+export const duels = pgTable("duels", {
+    /** Short random id, the link is /duel/<id>. */
+    id: text("id").primaryKey(),
+    /** A duel format, see src/features/duel/model.ts. */
+    format: text("format").notNull(),
+    /** Fixes the tasks; told to a player only when they start. */
+    seed: integer("seed").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const duelPlayers = pgTable("duel_players", {
+    duelId: text("duel_id").notNull().references(() => duels.id, { onDelete: "cascade" }),
+    /** 0 — who created the duel, 1 — who accepted it. */
+    slot: integer("slot").notNull(),
+    name: text("name").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    /** Server time of the start: the clock is the server's, not the browser's. */
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    answers: jsonb("answers"),
+    correct: integer("correct"),
+    /** Time spent, capped at the format's limit. */
+    ms: integer("ms"),
+}, (t) => [primaryKey({ columns: [t.duelId, t.slot] })]);

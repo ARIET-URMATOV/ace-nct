@@ -32,12 +32,13 @@ export const weekEnd = (now: number) => weekStart(now) + 7 * DAY_MS;
 /** "2027-01-04": the Monday the week starts on, in Bishkek. */
 export const weekKey = (now: number) => new Date(weekStart(now) + BISHKEK_OFFSET_MS).toISOString().slice(0, 10);
 
-export const weekPoints = (attempts: readonly Attempt[], now: number) => {
+/** `exists` tells real question ids from made-up ones; it is asked only about answers that could score. */
+export const weekPoints = (attempts: readonly Attempt[], now: number, exists: (questionId: string) => boolean = () => true) => {
     const from = weekStart(now);
     const seen = new Set<string>();
     const perDay = new Map<number, number>();
     for (const a of [...attempts].sort((x, y) => x.at - y.at)) {
-        if (a.at < from || a.at > now + CLOCK_SLACK_MS || !a.correct || seen.has(a.questionId)) continue;
+        if (a.at < from || a.at > now + CLOCK_SLACK_MS || !a.correct || seen.has(a.questionId) || !exists(a.questionId)) continue;
         seen.add(a.questionId);
         const day = bishkekDay(a.at);
         const earned = a.confident && a.hintsUsed === 0 ? FULL_POINTS : HALF_POINTS;

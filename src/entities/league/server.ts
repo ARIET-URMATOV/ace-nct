@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { loadProgress } from "@/entities/account/server";
-import { getQuestion } from "@/entities/content";
+import { questionExists } from "@/entities/content";
 import type { BankDb } from "@/entities/bank/queries";
 import type { ProgressState } from "@/entities/progress/model/types";
 import { leagueMembers, leaguePoints, users } from "@/shared/db/schema";
@@ -15,7 +15,7 @@ const isMember = async (db: BankDb, userId: string) =>
 /** Recomputes the student's points for this week from their progress; nothing for non-members. */
 export const updateLeague = async (db: BankDb, userId: string, progress: ProgressState, now = new Date()) => {
     if (!(await isMember(db, userId))) return;
-    const points = weekPoints(progress.attempts.filter((a) => getQuestion(a.questionId)), now.getTime());
+    const points = weekPoints(progress.attempts, now.getTime(), questionExists);
     await db.insert(leaguePoints).values({ week: weekKey(now.getTime()), userId, points, updatedAt: now })
         .onConflictDoUpdate({ target: [leaguePoints.week, leaguePoints.userId], set: { points, updatedAt: now } });
 };

@@ -46,3 +46,19 @@ describe("weekPoints", () => {
         expect(weekPoints([...many, ...tuesday], now)).toBe(2 * DAILY_CAP);
     });
 });
+
+describe("weekPoints and made-up questions", () => {
+    it("asks about a question only when it could score, and skips unknown ones", () => {
+        const asked: string[] = [];
+        const exists = (id: string) => { asked.push(id); return id !== "fake"; };
+        const points = weekPoints([
+            attempt("fake", now - 3000),
+            attempt("real", now - 2000),
+            attempt("real", now - 1000),
+            attempt("old", weekStart(now) - 1),
+            attempt("wrong", now - 1000, { correct: false }),
+        ], now, exists);
+        expect(points).toBe(10);
+        expect(asked).toEqual(["fake", "real"]);
+    });
+});

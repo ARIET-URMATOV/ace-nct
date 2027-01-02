@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mathQuestions, mathSkills } from "./data/math";
+import { getQuestion, getQuestionsForSkill, questionExists } from "./index";
 
 const skills = mathSkills;
 const questions = mathQuestions;
@@ -42,5 +43,18 @@ describe("content integrity", () => {
 
     it("has questions for every skill", () => {
         for (const s of skills) expect(questions.some((q) => q.skillId === s.id), s.id).toBe(true);
+    });
+});
+
+describe("questionExists", () => {
+    it("agrees with getQuestion without generating anything", () => {
+        const staticId = getQuestionsForSkill("fractions")[0].id;
+        for (const id of [staticId, "bank:tsoomo-2025-d1-01", "gen:oge21-river:42", "gen:ort-mean-table:0"]) {
+            expect(questionExists(id)).toBe(true);
+            expect(getQuestion(id)).toBeDefined();
+        }
+        for (const id of ["nope", "bank:nope", "gen:nope:1", "gen:oge21-river:-1", "gen:oge21-river:1.5", "gen:oge21-river:01", "gen:oge21-river:99999999999", "gen:oge21-river:1:2", "gen:oge21-river:"]) {
+            expect(questionExists(id)).toBe(false);
+        }
     });
 });

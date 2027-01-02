@@ -56,6 +56,16 @@ export const getQuestion = (id: string): Question | undefined => {
     return getStaticQuestion(id);
 };
 
+/** Whether an id names a real question, without generating it: cheap enough for thousands of ids. */
+export const questionExists = (id: string): boolean => {
+    if (id.startsWith("bank:")) return Boolean(getTaskType(id.slice(5))?.original);
+    if (id.startsWith("gen:")) {
+        const [, taskTypeId, seed, extra] = id.split(":");
+        return extra === undefined && /^(0|[1-9]\d{0,9})$/.test(seed ?? "") && Number(seed) < 2 ** 32 && Boolean(getTaskType(taskTypeId)?.generate);
+    }
+    return Boolean(getStaticQuestion(id));
+};
+
 export const getSkillCount = () => skills.length;
 export const getQuestionCount = () => questions.length;
 

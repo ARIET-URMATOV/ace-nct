@@ -34,15 +34,13 @@ const Header = () => {
                 <Link href="/" className="flex items-center gap-3 py-4 text-graphite">
                     <Image loading="eager" src={logo} width={34} alt="" className="h-auto" />
                     <span className="font-serif text-xl font-semibold">AceNCT</span>
-                    <span className="hidden md:block h-6 w-px bg-rule" aria-hidden="true" />
-                    <span className="hidden md:block text-sm text-pencil">{l(L("Подготовка к экзаменам", "Экзамендерге даярдык"))}</span>
                 </Link>
 
                 <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0 overflow-x-auto" aria-label={l(L("Основная навигация", "Негизги навигация"))}>
                     <ul className="flex items-center gap-4 sm:gap-7">
                         {navLinks.map((link) => (
-                            // The logo leads home too, so on a phone the "Главная" link gives its room to the others.
-                            <li key={link.href} className={link.href === "/" ? "hidden sm:block" : undefined}>
+                            // The logo leads home too, so where space is short the "Главная" link gives its room to the others.
+                            <li key={link.href} className={link.href === "/" ? "hidden xl:block" : undefined}>
                                 <Link
                                     href={link.href}
                                     aria-current={isActive(link.href) ? "page" : undefined}

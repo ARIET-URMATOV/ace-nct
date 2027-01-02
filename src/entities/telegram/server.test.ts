@@ -91,6 +91,23 @@ describe("sendReminders", () => {
         expect(outbox.slice(1).map(([chat]) => chat).sort()).toEqual(["111", "222"]);
     });
 
+    it("keeps going when one student's reminder fails", async () => {
+        const a = await student("a");
+        const b = await student("b");
+        for (const [id, chat] of [[a, 111], [b, 222]] as const) {
+            await practisedYesterday(id);
+            await handleUpdate(db, message(chat, `/start ${await createLinkCode(db, id, "ru", now)}`), now);
+        }
+        const outbox: string[] = [];
+        const result = await sendReminders(db, async (chatId) => {
+            if (chatId === "111") throw new Error("network");
+            outbox.push(chatId);
+            return "sent";
+        }, now);
+        expect(outbox).toEqual(["222"]);
+        expect(result).toMatchObject({ sent: 1, failed: 1 });
+    });
+
     it("unlinks a student who blocked the bot", async () => {
         const a = await student("a");
         await practisedYesterday(a);

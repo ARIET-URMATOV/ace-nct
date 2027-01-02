@@ -92,17 +92,25 @@ export const sendReminders = async (
     const links = await db.select().from(telegramLinks)
         .where(or(isNull(telegramLinks.lastRemindedDay), lt(telegramLinks.lastRemindedDay, today)));
     let sent = 0;
+    let failed = 0;
     for (const link of links) {
-        const text = reminderText(await loadProgress(db, link.userId), now.getTime(), toLocale(link.locale));
-        if (!text) continue;
+        // Claimed before the work: a retried or parallel run skips this student, whatever happens below.
         const claimed = await db.update(telegramLinks).set({ lastRemindedDay: today })
             .where(and(eq(telegramLinks.userId, link.userId), or(isNull(telegramLinks.lastRemindedDay), lt(telegramLinks.lastRemindedDay, today))))
             .returning({ userId: telegramLinks.userId });
         if (claimed.length === 0) continue;
-        const result = await send(link.chatId, text);
-        if (result === "sent") sent++;
-        // The student blocked the bot: stop writing to them.
-        if (result === "blocked") await unlink(db, link.userId);
+        // One student's bad data or a network error must not stop everyone else's reminder.
+        try {
+            const text = reminderText(await loadProgress(db, link.userId), now.getTime(), toLocale(link.locale));
+            if (!text) continue;
+            const result = await send(link.chatId, text);
+            if (result === "sent") sent++;
+            // The student blocked the bot: stop writing to them.
+            if (result === "blocked") await unlink(db, link.userId);
+        } catch (error) {
+            failed++;
+            console.error(`reminder for ${link.userId} failed`, error);
+        }
     }
-    return { checked: links.length, sent };
+    return { checked: links.length, sent, failed };
 };

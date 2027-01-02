@@ -29,8 +29,8 @@ const text = {
     signInLink: L("Войти", "Кирүү"),
     join: L("Участвовать в лиге", "Лигага катышуу"),
     joinNote: L(
-        "В таблице будет видно имя из вашего аккаунта. Выйти из лиги можно в любой момент — тогда ваши строки удалятся из всех недель.",
-        "Таблицада аккаунтуңуздагы атыңыз көрүнөт. Лигадан каалаган убакта чыгууга болот — анда сиздин саптарыңыз бардык жумалардан өчүрүлөт.",
+        "Таблицу видят только ученики с аккаунтом; в ней будет имя из вашего аккаунта. Выйти из лиги можно в любой момент — тогда ваши строки удалятся из всех недель.",
+        "Таблицаны аккаунту бар окуучулар гана көрөт; анда аккаунтуңуздагы атыңыз болот. Лигадан каалаган убакта чыгууга болот — анда сиздин саптарыңыз бардык жумалардан өчүрүлөт.",
     ),
     leave: L("Выйти из лиги", "Лигадан чыгуу"),
     empty: L("На этой неделе очков пока ни у кого нет. Решите задачу — и вы первый.", "Бул жумада азырынча эч кимде упай жок. Маселе чыгарыңыз — жана сиз биринчисиз."),
@@ -102,6 +102,7 @@ export const LeagueBoard = () => {
     }, []);
 
     useEffect(() => {
+        if (!user) return;
         let live = true;
         fetch("/api/league", { cache: "no-store" })
             .then((r) => (r.ok ? (r.json() as Promise<League>) : null))
@@ -121,18 +122,22 @@ export const LeagueBoard = () => {
         setBusy(false);
     };
 
+    if (!ready) return <p className="text-pencil" role="status">{l(text.loading)}</p>;
+    if (!user) {
+        return (
+            <div className="max-w-2xl border border-rule bg-sheet px-6 py-5 space-y-4">
+                <p className="text-graphite">{l(text.signIn)}</p>
+                <Link href="/login?next=/league" className={`inline-block ${primary}`}>{l(text.signInLink)}</Link>
+            </div>
+        );
+    }
     if (failed) return <p className="border border-rule bg-sheet px-6 py-5 text-graphite" role="alert">{l(text.unavailable)}</p>;
-    if (!league || !ready) return <p className="text-pencil" role="status">{l(text.loading)}</p>;
+    if (!league) return <p className="text-pencil" role="status">{l(text.loading)}</p>;
 
     return (
         <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:items-start">
             <div className="space-y-8">
-                {!user ? (
-                    <div className="border border-rule bg-sheet px-6 py-5 space-y-4">
-                        <p className="text-graphite">{l(text.signIn)}</p>
-                        <Link href="/login?next=/league" className={`inline-block ${primary}`}>{l(text.signInLink)}</Link>
-                    </div>
-                ) : !league.member && (
+                {!league.member && (
                     <div className="border border-rule bg-sheet px-6 py-5 space-y-4">
                         <p className="text-pencil">{l(text.joinNote)}</p>
                         <button type="button" onClick={() => setMember(true)} disabled={busy} className={primary}>{l(text.join)}</button>
@@ -151,7 +156,7 @@ export const LeagueBoard = () => {
 
                 {league.lastWeek.length > 0 && <Table entries={league.lastWeek} caption={l(text.lastWeek)} />}
 
-                {user && league.member && (
+                {league.member && (
                     <button type="button" onClick={() => setMember(false)} disabled={busy} className="text-sm text-pencil underline underline-offset-4 hover:text-graphite">
                         {l(text.leave)}
                     </button>

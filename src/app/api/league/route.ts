@@ -1,10 +1,14 @@
 import { getLeague, joinLeague, leaveLeague } from "@/entities/league/server";
 import { currentUser, json, readJson, sameOrigin, withDb } from "../account";
 
-/** GET /api/league — this week's table; `member` tells whether the signed-in student takes part. */
+/**
+ * GET /api/league — this week's table; `member` tells whether the student takes part.
+ * Only for signed-in students: the table shows names, and they are not for anyone on the internet.
+ */
 export const GET = () => withDb(async (db) => {
     const user = await currentUser(db);
-    return json(await getLeague(db, user?.id));
+    if (!user) return json({ error: "unauthorized" }, 401);
+    return json(await getLeague(db, user.id));
 });
 
 /** POST /api/league {join: boolean} — joins or leaves the league. */

@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { loadProgress } from "@/entities/account/server";
+import { getQuestion } from "@/entities/content";
 import type { BankDb } from "@/entities/bank/queries";
 import type { ProgressState } from "@/entities/progress/model/types";
 import { leagueMembers, leaguePoints, users } from "@/shared/db/schema";
@@ -14,7 +15,7 @@ const isMember = async (db: BankDb, userId: string) =>
 /** Recomputes the student's points for this week from their progress; nothing for non-members. */
 export const updateLeague = async (db: BankDb, userId: string, progress: ProgressState, now = new Date()) => {
     if (!(await isMember(db, userId))) return;
-    const points = weekPoints(progress.attempts, now.getTime());
+    const points = weekPoints(progress.attempts.filter((a) => getQuestion(a.questionId)), now.getTime());
     await db.insert(leaguePoints).values({ week: weekKey(now.getTime()), userId, points, updatedAt: now })
         .onConflictDoUpdate({ target: [leaguePoints.week, leaguePoints.userId], set: { points, updatedAt: now } });
 };
@@ -24,16 +25,18 @@ export const joinLeague = async (db: BankDb, userId: string, now = new Date()) =
     await updateLeague(db, userId, await loadProgress(db, userId), now);
 };
 
-/** Leaving removes the student from every week's table, not just this one. */
+/** Leaving removes the student from every week's table, not just this one. Membership goes first, so nothing shows in between. */
 export const leaveLeague = async (db: BankDb, userId: string) => {
-    await db.delete(leaguePoints).where(eq(leaguePoints.userId, userId));
     await db.delete(leagueMembers).where(eq(leagueMembers.userId, userId));
+    await db.delete(leaguePoints).where(eq(leaguePoints.userId, userId));
 };
 
 /** A week's table, best first; equal points share a place. */
 const table = async (db: BankDb, week: string, userId: string | undefined): Promise<LeagueEntry[]> => {
     const rows = await db.select({ userId: leaguePoints.userId, name: users.name, points: leaguePoints.points })
         .from(leaguePoints).innerJoin(users, eq(users.id, leaguePoints.userId))
+        // Membership is checked on every read: a sync racing with "leave" can write a row, never show it.
+        .innerJoin(leagueMembers, eq(leagueMembers.userId, leaguePoints.userId))
         .where(eq(leaguePoints.week, week)).orderBy(desc(leaguePoints.points), users.name);
     const entries: LeagueEntry[] = [];
     rows.forEach((r, i) => {

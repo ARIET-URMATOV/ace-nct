@@ -108,13 +108,15 @@ hour per IP; duels are deleted a week after they expire.
 ## Weekly league
 
 Students with an account may join (`src/entities/league`); only members appear, under their account
-name, and leaving deletes their rows from every week. Points are recomputed from the saved progress on
+name, the table is shown only to signed-in students, and leaving deletes their rows from every week. Points are recomputed from the saved progress on
 every `PUT /api/progress`: 10 for a question's first correct answer of the week made with confidence and
-no hints, 5 otherwise, at most 300 a day. Weeks run Monday to Sunday in Bishkek time.
+no hints, 5 otherwise, at most 300 a day; only questions that exist count. Weeks run Monday to Sunday
+in Bishkek time. Progress comes from the browser, so league points can be faked by editing one's own
+progress; the caps keep that small. The league nudges daily practice; duels are the contest that cannot be faked.
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/league` | this week's table (top 50 and the student's own row), last week's top three, whether the student is a member |
+| `GET /api/league` | signed-in only: this week's table (top 50 and the student's own row), last week's top three, whether the student is a member |
 | `POST /api/league` | `{join: true}` joins, `{join: false}` leaves |
 
 ## Changing the schema

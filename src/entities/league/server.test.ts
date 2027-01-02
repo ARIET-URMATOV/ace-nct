@@ -4,6 +4,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeEach, describe, expect, it } from "vitest";
 import { saveProgress } from "@/entities/account/server";
 import type { BankDb } from "@/entities/bank/queries";
+import { getSkillsForSubject, getQuestionsForSkill } from "@/entities/content";
 import type { Attempt, ProgressState } from "@/entities/progress";
 import * as schema from "@/shared/db/schema";
 import { getLeague, joinLeague, leaveLeague, updateLeague } from "./server";
@@ -20,10 +21,11 @@ const student = async (id: string, name: string) => {
     await db.insert(schema.users).values({ id, email: `${id}@test.kg`, name, passwordHash: "x", createdAt: now });
     return id;
 };
-const solved = (n: number, at = now.getTime() - 1000): ProgressState => ({
+const questionIds = getSkillsForSubject("math").flatMap((s) => getQuestionsForSkill(s.id)).map((q) => q.id);
+const solved = (n: number, at = now.getTime() - 1000, ids = questionIds): ProgressState => ({
     version: 1,
     reviews: {},
-    attempts: Array.from({ length: n }, (_, i): Attempt => ({ questionId: `q${i}`, skillId: "s", correct: true, confident: true, hintsUsed: 0, at })),
+    attempts: Array.from({ length: n }, (_, i): Attempt => ({ questionId: ids[i], skillId: "s", correct: true, confident: true, hintsUsed: 0, at })),
 });
 
 describe("league", () => {
@@ -62,6 +64,19 @@ describe("league", () => {
         const league = await getLeague(db, a, now);
         expect(league.member).toBe(false);
         expect(league.entries).toEqual([]);
+    });
+
+    it("ignores questions that do not exist", async () => {
+        const a = await student("a", "Айбек");
+        await joinLeague(db, a, now);
+        await updateLeague(db, a, solved(3, now.getTime() - 1000, ["made-up-1", "made-up-2", questionIds[0]]), now);
+        expect((await getLeague(db, a, now)).entries[0].points).toBe(10);
+    });
+
+    it("never shows a row of a student who is not a member, even if one was written", async () => {
+        const a = await student("a", "Айбек");
+        await db.insert(schema.leaguePoints).values({ week: "2027-01-04", userId: a, points: 99, updatedAt: now });
+        expect((await getLeague(db, a, now)).entries).toEqual([]);
     });
 
     it("keeps last week's top three", async () => {

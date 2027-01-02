@@ -1,36 +1,36 @@
 import type { Attempt } from "@/entities/progress/model/types";
+import { BISHKEK_OFFSET_MS, bishkekDay, DAY_MS } from "@/shared/lib/bishkek";
 
 /**
  * Weekly league points, computed from a student's progress.
  *
  * Weeks run Monday to Sunday in Bishkek time (UTC+6 all year, no daylight saving). A question earns
  * points once a week, for its first correct answer: 10 when answered with confidence and no hints,
- * 5 otherwise. Progress comes from the browser, so a day is capped: nobody gains much by faking it.
+ * 5 otherwise.
+ *
+ * Progress comes from the browser, so points cannot be proven the way duel results are: a student
+ * could edit their own progress. What limits it: only questions that exist count, each once a week,
+ * and a day is capped. The league is a nudge to practise daily, not an exam; duels are the fair contest.
  */
 
-const OFFSET_MS = 6 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const FULL_POINTS = 10;
 export const HALF_POINTS = 5;
 export const DAILY_CAP = 300;
 /** Answers stamped slightly ahead of the server clock still count; a browser clock can be a little fast. */
 const CLOCK_SLACK_MS = 5 * 60 * 1000;
 
-/** The Bishkek calendar day of a moment, as a day number since 1970. */
-const localDay = (time: number) => Math.floor((time + OFFSET_MS) / DAY_MS);
-
 /** Start of the league week containing `now`: Monday 00:00 in Bishkek. */
 export const weekStart = (now: number) => {
-    const day = localDay(now);
+    const day = bishkekDay(now);
     // Day 0 (1970-01-01) was a Thursday; Monday is 3 days later in the cycle.
     const monday = day - ((day + 3) % 7);
-    return monday * DAY_MS - OFFSET_MS;
+    return monday * DAY_MS - BISHKEK_OFFSET_MS;
 };
 
 export const weekEnd = (now: number) => weekStart(now) + 7 * DAY_MS;
 
 /** "2027-01-04": the Monday the week starts on, in Bishkek. */
-export const weekKey = (now: number) => new Date(weekStart(now) + OFFSET_MS).toISOString().slice(0, 10);
+export const weekKey = (now: number) => new Date(weekStart(now) + BISHKEK_OFFSET_MS).toISOString().slice(0, 10);
 
 export const weekPoints = (attempts: readonly Attempt[], now: number) => {
     const from = weekStart(now);
@@ -39,7 +39,7 @@ export const weekPoints = (attempts: readonly Attempt[], now: number) => {
     for (const a of [...attempts].sort((x, y) => x.at - y.at)) {
         if (a.at < from || a.at > now + CLOCK_SLACK_MS || !a.correct || seen.has(a.questionId)) continue;
         seen.add(a.questionId);
-        const day = localDay(a.at);
+        const day = bishkekDay(a.at);
         const earned = a.confident && a.hintsUsed === 0 ? FULL_POINTS : HALF_POINTS;
         perDay.set(day, Math.min(DAILY_CAP, (perDay.get(day) ?? 0) + earned));
     }

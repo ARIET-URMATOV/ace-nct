@@ -8,6 +8,7 @@ import { useNow } from "@/shared/hooks/useNow";
 import { plural } from "@/shared/lib/plural";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { L } from "@/shared/lib/bilingual";
+import { ShareProgress } from "@/features/share/ShareProgress";
 import { DailyPlan } from "./DailyPlan";
 
 const difficultyNames = {
@@ -154,5 +155,6 @@ export const ProgressPanel = ({ subjectId }: { subjectId: string }) => (
         <DailyPlan subjectId={subjectId} />
         <Solved subjectId={subjectId} />
         <Calendar />
+        <ShareProgress subjectId={subjectId} />
     </div>
 );

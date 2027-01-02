@@ -1,4 +1,5 @@
 import { loadProgress, saveProgress } from "@/entities/account/server";
+import { updateLeague } from "@/entities/league/server";
 import { currentUser, json, readJson, sameOrigin, withDb } from "../account";
 
 /** GET /api/progress — the signed-in student's saved progress. */
@@ -18,6 +19,7 @@ export const PUT = async (request: Request) => {
         if (!user) return json({ error: "unauthorized" }, 401);
         const merged = await saveProgress(db, user.id, body);
         if (!merged) return json({ error: "bad-request" }, 400);
+        await updateLeague(db, user.id, merged);
         return json({ progress: merged });
     });
 };

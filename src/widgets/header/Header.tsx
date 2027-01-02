@@ -16,6 +16,7 @@ const navLinks = [
     { href: "/subjects", key: "header.subjectsTitle" },
     { href: "/review", key: "header.reviewTitle" },
     { href: "/duel", key: "header.duelTitle" },
+    { href: "/league", key: "header.leagueTitle" },
 ] as const;
 
 const Header = () => {
@@ -40,7 +41,8 @@ const Header = () => {
                 <nav className="order-last w-full border-t border-rule md:order-none md:w-auto md:border-0 overflow-x-auto" aria-label={l(L("Основная навигация", "Негизги навигация"))}>
                     <ul className="flex items-center gap-4 sm:gap-7">
                         {navLinks.map((link) => (
-                            <li key={link.href}>
+                            // The logo leads home too, so on a phone the "Главная" link gives its room to the others.
+                            <li key={link.href} className={link.href === "/" ? "hidden sm:block" : undefined}>
                                 <Link
                                     href={link.href}
                                     aria-current={isActive(link.href) ? "page" : undefined}

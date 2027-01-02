@@ -4,7 +4,8 @@
       "homeTitle": "Башкы бет",
       "subjectsTitle": "Предметтер",
       "reviewTitle": "Каталар дептери",
-      "duelTitle": "Дуэль"
+      "duelTitle": "Дуэль",
+      "leagueTitle": "Лига"
     },
     "buttons": {
       "login": "Кирүү",

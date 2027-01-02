@@ -153,3 +153,20 @@ export const duelPlayers = pgTable("duel_players", {
     /** Time spent, capped at the format's limit. */
     ms: integer("ms"),
 }, (t) => [primaryKey({ columns: [t.duelId, t.slot] })]);
+
+/**
+ * Weekly league. Only students who joined it take part: their account name is shown to others.
+ * Points are recomputed from the saved progress whenever it is synced (src/entities/league).
+ */
+export const leagueMembers = pgTable("league_members", {
+    userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
+});
+
+export const leaguePoints = pgTable("league_points", {
+    /** The Monday the week starts on, "2027-01-04". */
+    week: text("week").notNull(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    points: integer("points").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+}, (t) => [primaryKey({ columns: [t.week, t.userId] }), index("league_points_week").on(t.week, t.points)]);

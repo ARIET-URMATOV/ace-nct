@@ -4,7 +4,8 @@
       "homeTitle": "Главная",
       "subjectsTitle": "Предметы",
       "reviewTitle": "Тетрадь ошибок",
-      "duelTitle": "Дуэль"
+      "duelTitle": "Дуэль",
+      "leagueTitle": "Лига"
     },
     "buttons": {
       "login": "Войти",

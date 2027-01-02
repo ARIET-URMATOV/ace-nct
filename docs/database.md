@@ -15,6 +15,7 @@ bank for the API and for what comes next (accounts, progress on the server).
 | `login_attempts` | failed sign-ins per email: five in a row lock the email for 15 minutes |
 | `progress` | each student's progress, the same structure the site keeps in the browser |
 | `answer_stats` | per task type: how many first, unaided answers and how many of them correct; no user ids or IPs |
+| `league_members`, `league_points` | who joined the weekly league, and each member's points per week |
 | `duels`, `duel_players` | duels: format, seed, a week's expiry; each player's name, SHA-256 of their token, server start time, answers and checked score |
 
 ## Set up once
@@ -103,6 +104,18 @@ hour per IP; duels are deleted a week after they expire.
 | `POST /api/duels` | `{format, name}` → `{id, token, slot}` |
 | `GET /api/duels/:id` | the duel; the player's token goes in the `X-Duel-Token` header |
 | `POST /api/duels/:id` | `{action: "join", name}`, `{action: "start", token}` → seed, `{action: "finish", token, answers}` → score |
+
+## Weekly league
+
+Students with an account may join (`src/entities/league`); only members appear, under their account
+name, and leaving deletes their rows from every week. Points are recomputed from the saved progress on
+every `PUT /api/progress`: 10 for a question's first correct answer of the week made with confidence and
+no hints, 5 otherwise, at most 300 a day. Weeks run Monday to Sunday in Bishkek time.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/league` | this week's table (top 50 and the student's own row), last week's top three, whether the student is a member |
+| `POST /api/league` | `{join: true}` joins, `{join: false}` leaves |
 
 ## Changing the schema
 

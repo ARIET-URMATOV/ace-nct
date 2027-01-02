@@ -23,7 +23,7 @@ describe("reminderText", () => {
             "Сегодня вы ещё не занимались.",
             "Решите хотя бы одну задачу, чтобы сохранить серию: 3 дня подряд.",
             "В тетради ошибок 1 задача ждёт повторения.",
-            "https://acenct.com/subjects/math",
+            "https://acenct.com/subjects",
         ].join("\n"));
         expect(reminderText(p, now, "ky")).toContain("3 күндүк катарыңызды");
     });

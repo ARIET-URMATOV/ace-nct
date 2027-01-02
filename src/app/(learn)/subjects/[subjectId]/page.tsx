@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSubject, getSubjects } from "@/entities/content";
+import { getSubject, getSubjects, getTaskTypes } from "@/entities/content";
 import { getLocalize, L } from "@/shared/lib/text";
 import { SkillMap } from "@/features/skill-map/SkillMap";
 import { Roadmap } from "@/features/roadmap/Roadmap";
@@ -31,7 +31,8 @@ export default async function SubjectPage({ params }: Props) {
                 {t("Карта показывает, на какие темы опирается каждая следующая. Нажмите на тему, чтобы перейти к занятию.", "Карта ар бир кийинки тема кайсы темаларга таянарын көрсөтөт. Сабакка өтүү үчүн теманы басыңыз.")}
             </p>
 
-            <GradeLadder subjectId={subject.id} />
+            {/* Ranks after "Основа" exist only for subjects with exam task types. */}
+            {getTaskTypes(subject.id).length > 0 && <GradeLadder subjectId={subject.id} />}
             <DiagnosticPrompt subjectId={subject.id} />
 
             <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">

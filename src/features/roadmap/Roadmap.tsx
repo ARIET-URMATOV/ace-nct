@@ -47,6 +47,7 @@ const TopicCard = ({ data }: NodeProps<TopicNode>) => (
 );
 
 const nodeTypes = { topic: TopicCard };
+const MAX_PER_ROW = 3;
 
 /** The course as an interactive top-down map: base topics on top, each topic below the ones it rests on. */
 export const Roadmap = ({ subjectId }: { subjectId: string }) => {
@@ -56,8 +57,17 @@ export const Roadmap = ({ subjectId }: { subjectId: string }) => {
 
     const { nodes, edges } = useMemo(() => {
         const skills = getSkillsForSubject(subjectId);
-        const rows: string[][] = [];
-        for (const s of skills) (rows[getSkillDepth(s)] ??= []).push(s.id);
+        const levels: string[][] = [];
+        for (const s of skills) (levels[getSkillDepth(s)] ??= []).push(s.id);
+        // A level wider than MAX_PER_ROW wraps onto more rows, so the map still fits without shrinking the text.
+        // Topics that others rest on go to the last of those rows, next to the level below, so links stay short.
+        const hasDependants = new Set(skills.flatMap((s) => s.prerequisites));
+        const rows = levels.flatMap((level) => {
+            const ordered = [...level.filter((id) => !hasDependants.has(id)), ...level.filter((id) => hasDependants.has(id))];
+            const count = Math.ceil(ordered.length / MAX_PER_ROW);
+            const first = ordered.length - (count - 1) * MAX_PER_ROW;
+            return Array.from({ length: count }, (_, i) => (i === 0 ? ordered.slice(0, first) : ordered.slice(first + (i - 1) * MAX_PER_ROW, first + i * MAX_PER_ROW)));
+        });
         const widest = Math.max(...rows.map((r) => r.length));
 
         const nodes: TopicNode[] = [];

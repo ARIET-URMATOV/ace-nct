@@ -5,7 +5,12 @@
  * nothing identifies the student except the name they type; a made-up card fools no one but its author.
  */
 
+/** Subjects a card can be about; the first is the default for links made before cards had a subject. */
+export const cardSubjects = ["math", "russian"] as const;
+export type CardSubject = (typeof cardSubjects)[number];
+
 export interface ProgressCard {
+    subject: CardSubject;
     /** What the student wants to be called on the card; may be empty. */
     name: string;
     /** Current streak, days. */
@@ -36,7 +41,9 @@ export const cleanName = (name: string) =>
 export const parseCard = (params: URLSearchParams): ProgressCard => {
     const topics = count(params.get("of"));
     const streak = count(params.get("s"));
+    const subject = cardSubjects.find((id) => id === params.get("sj")) ?? cardSubjects[0];
     return {
+        subject,
         name: cleanName(params.get("n") ?? ""),
         streak,
         best: Math.max(streak, count(params.get("b"))),
@@ -50,6 +57,7 @@ export const parseCard = (params: URLSearchParams): ProgressCard => {
 /** The query string of a card, the inverse of parseCard. */
 export const cardQuery = (card: ProgressCard) => {
     const params = new URLSearchParams();
+    params.set("sj", card.subject);
     if (card.name) params.set("n", card.name);
     params.set("s", String(card.streak));
     params.set("b", String(card.best));

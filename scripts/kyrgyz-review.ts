@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getQuestion, getTaskTypes, type Localized } from "@/entities/content";
 import { mathQuestions, mathSkills, mathSubject } from "@/entities/content/data/math";
+import { russianSkills, russianSubject } from "@/entities/content/data/russian";
 import { bankProblems } from "@/entities/content/data/tsoomoBank";
 import { tsoomoKy } from "@/entities/content/data/tsoomoKy";
 
@@ -26,6 +27,9 @@ const walk = (value: unknown, path: string, visit: (path: string, text: Localize
 
 // 1. The "Основа" course.
 walk({ subject: mathSubject, skills: mathSkills, questions: mathQuestions }, "", (path, t) => add("Курс «Основа»", path, t.ru, t.ky));
+// The Russian course: only names the interface shows; the tasks themselves stay in Russian.
+for (const item of [russianSubject, ...russianSkills]) add("Русский язык", item.id, item.title.ru, item.title.ky);
+add("Русский язык", "russian.description", russianSubject.description.ru, russianSubject.description.ky);
 
 // 2. The olympiad bank, task by task.
 for (const p of bankProblems) {

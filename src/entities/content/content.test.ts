@@ -1,12 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { mathQuestions, mathSkills } from "./data/math";
+import { russianQuestions, russianSkills } from "./data/russian";
 import { getQuestion, getQuestionsForSkill, questionExists } from "./index";
 
-const skills = mathSkills;
-const questions = mathQuestions;
+const skills = [...mathSkills, ...russianSkills];
+const questions = [...mathQuestions, ...russianQuestions];
 const skillIds = new Set(skills.map((s) => s.id));
 
 describe("content integrity", () => {
+    it("keeps each course's prerequisites inside its subject", () => {
+        const subjectOf = new Map(skills.map((s) => [s.id, s.subjectId]));
+        for (const s of skills) for (const p of s.prerequisites) expect(subjectOf.get(p), `${s.id} → ${p}`).toBe(s.subjectId);
+    });
+
+    it("has distinct option texts in every question", () => {
+        for (const q of questions) expect(new Set(q.options.map((o) => o.text.ru)).size, q.id).toBe(q.options.length);
+    });
+
+    it("spreads every Russian topic over all three difficulties", () => {
+        for (const s of russianSkills) {
+            expect(new Set(russianQuestions.filter((q) => q.skillId === s.id).map((q) => q.difficulty)), s.id).toEqual(new Set([1, 2, 3]));
+        }
+    });
+
     it("has unique question ids", () => {
         expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
     });

@@ -33,7 +33,7 @@ export const reminderText = (progress: ProgressState, now: number, locale: "ru" 
             "Бүгүн сиз али машыккан жоксуз.",
             streak > 0 ? `${streak} күндүк катарыңызды сактоо үчүн жок дегенде бир маселе чыгарыңыз.` : "Бир маселе менен баштаңыз — беш мүнөт жетиштүү.",
             due > 0 ? `Каталар дептеринде ${due} маселе кайталоону күтүп турат.` : "",
-            `${SITE}/subjects/math`,
+            `${SITE}/subjects`,
         ].filter(Boolean).join("\n");
     }
     return [
@@ -42,6 +42,6 @@ export const reminderText = (progress: ProgressState, now: number, locale: "ru" 
             ? `Решите хотя бы одну задачу, чтобы сохранить серию: ${streak} ${plural(streak, ["день", "дня", "дней"])} подряд.`
             : "Начните с одной задачи — хватит пяти минут.",
         due > 0 ? `В тетради ошибок ${due} ${plural(due, ["задача ждёт", "задачи ждут", "задач ждут"])} повторения.` : "",
-        `${SITE}/subjects/math`,
+        `${SITE}/subjects`,
     ].filter(Boolean).join("\n");
 };

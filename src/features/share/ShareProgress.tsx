@@ -1,14 +1,14 @@
 "use client"
 import { useId, useState } from "react";
 import { Check, Download, Link2, Share2 } from "lucide-react";
-import { getSkillsForSubject } from "@/entities/content";
+import { getSkill, getSkillsForSubject, getTaskType } from "@/entities/content";
 import { getPracticeDays, getSkillMastery, getStreaks } from "@/entities/progress";
 import { useProgress } from "@/entities/progress/store/progressStore";
 import { useAccount } from "@/features/account/AccountProvider";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { useNow } from "@/shared/hooks/useNow";
 import { L } from "@/shared/lib/bilingual";
-import { cardQuery, cleanName, MAX_NAME, type ProgressCard } from "./card";
+import { cardQuery, cardSubjects, cleanName, MAX_NAME, type ProgressCard } from "./card";
 
 const text = {
     title: L("Поделиться прогрессом", "Прогресс менен бөлүшүү"),
@@ -41,11 +41,14 @@ export const ShareProgress = ({ subjectId }: { subjectId: string }) => {
     const typed = name ?? user?.name ?? "";
     const streaks = getStreaks(getPracticeDays(progress.attempts), now);
     const skills = getSkillsForSubject(subjectId);
+    // A course question carries its topic, an exam task its task type; either tells the subject.
+    const inSubject = (skillId: string) => (getSkill(skillId)?.subjectId ?? getTaskType(skillId)?.subjectId) === subjectId;
     const card: ProgressCard = {
+        subject: cardSubjects.find((id) => id === subjectId) ?? cardSubjects[0],
         name: cleanName(previewName ?? typed),
         streak: streaks.current,
         best: streaks.best,
-        solved: new Set(progress.attempts.filter((a) => a.correct).map((a) => a.questionId)).size,
+        solved: new Set(progress.attempts.filter((a) => a.correct && inSubject(a.skillId)).map((a) => a.questionId)).size,
         mastered: skills.filter((s) => getSkillMastery(progress.attempts, s.id).level === "mastered").length,
         topics: skills.length,
         locale: l.locale,

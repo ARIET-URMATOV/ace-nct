@@ -1,5 +1,6 @@
 import { grades } from "./data/grades";
 import { mathQuestions, mathSkills, mathSubject } from "./data/math";
+import { russianQuestions, russianSkills, russianSubject } from "./data/russian";
 import { tsoomoTaskTypes } from "./data/tsoomoBank";
 import { tsoomoGenerators } from "./generators/tsoomo";
 import { nidanTasks } from "./generators/nidan";
@@ -10,9 +11,9 @@ import type { ChoiceQuestion, GradeId, Question, Skill, Subject, TaskType } from
 export * from "./model/types";
 export { randomSeed } from "./generators/random";
 
-const subjects: Subject[] = [mathSubject];
-const skills: Skill[] = [...mathSkills];
-const questions: ChoiceQuestion[] = [...mathQuestions];
+const subjects: Subject[] = [mathSubject, russianSubject];
+const skills: Skill[] = [...mathSkills, ...russianSkills];
+const questions: ChoiceQuestion[] = [...mathQuestions, ...russianQuestions];
 
 /** Bank tasks get their variant generator attached when one has been written. */
 const taskTypes: TaskType[] = [

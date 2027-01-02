@@ -1,10 +1,15 @@
 import { plural } from "@/shared/lib/plural";
-import type { ProgressCard } from "./card";
+import type { CardSubject, ProgressCard } from "./card";
+
+const subjects: Record<CardSubject, { ru: string; ky: string }> = {
+    math: { ru: "Математика", ky: "Математика" },
+    russian: { ru: "Русский язык", ky: "Орус тили" },
+};
 
 /** The words of a progress card, shared by the picture and the page around it. */
 export const cardText = (card: ProgressCard) => card.locale === "ky"
     ? {
-        subject: "Математика",
+        subject: subjects[card.subject].ky,
         title: card.name ? `${card.name}: прогресс` : "Менин прогрессим",
         best: `Эң мыкты катар — ${card.best} күн`,
         streak: "күн катары менен",
@@ -15,7 +20,7 @@ export const cardText = (card: ProgressCard) => card.locale === "ky"
         start: "Акысыз баштоо",
     }
     : {
-        subject: "Математика",
+        subject: subjects[card.subject].ru,
         title: card.name ? `Прогресс: ${card.name}` : "Мой прогресс",
         best: `Лучшая серия — ${card.best} ${plural(card.best, ["день", "дня", "дней"])}`,
         streak: `${plural(card.streak, ["день", "дня", "дней"])} подряд`,

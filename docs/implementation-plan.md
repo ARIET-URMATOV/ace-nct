@@ -49,7 +49,10 @@ are filters over one shared skill bank, not separate products.
 14. [x] A variant generator for every bank task (`generators/tsoomo/`): same algorithm, new names and
        numbers, Russian and Kyrgyz; each checked on 300 seeds and against an independent solution.
 15. [x] Formulas with KaTeX; free answers evaluated as expressions (`4√13`, `1 + 3π/2`, `33 1/3`).
-16. [ ] Second subject (Russian language).
+16. [x] Second subject: Russian language (`data/russian.ts`). Course "Основа": 8 topics (stress, vowels and
+       consonants in the root, prefixes, НЕ, Н/НН, commas, participial and adverbial phrases), 40 questions
+       with an explanation of every wrong option. Tasks stay in Russian in both interface languages; the
+       Kyrgyz topic names are drafts in `docs/kyrgyz-review.csv`. No ranks yet: no exam task types.
 17. [x] Question reports and answer statistics: "report an error" on every task (mailto, hidden for now by
        `SUPPORT_EMAIL_SHOWN` until the mailbox exists); each task
        page shows the share of students who solve it (first unaided tries, counted per task type in

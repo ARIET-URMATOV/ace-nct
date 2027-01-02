@@ -9,6 +9,7 @@ import { plural } from "@/shared/lib/plural";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { L } from "@/shared/lib/bilingual";
 import { ShareProgress } from "@/features/share/ShareProgress";
+import { TelegramReminders } from "@/features/telegram/TelegramReminders";
 import { DailyPlan } from "./DailyPlan";
 
 const difficultyNames = {
@@ -155,6 +156,7 @@ export const ProgressPanel = ({ subjectId }: { subjectId: string }) => (
         <DailyPlan subjectId={subjectId} />
         <Solved subjectId={subjectId} />
         <Calendar />
+        <TelegramReminders />
         <ShareProgress subjectId={subjectId} />
     </div>
 );

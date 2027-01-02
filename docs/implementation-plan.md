@@ -63,5 +63,7 @@ are filters over one shared skill bank, not separate products.
        ОГЭ part 2 (`/exam/oge-math`: tasks 20–25 drawn from all Nidan types, free answers checked by
        value, the proof self-checked after the end) and ЕГЭ part 2 (`/exam/ege-math`: tasks 13–19).
        Not done yet: English for SAT.
-21. [ ] Telegram bot reminders.
+21. [x] Telegram bot reminders: an evening message to students who have not practised that day
+       (Vercel Cron + Bot API, both free). Turned on from the course page with a one-time link.
+       Needs a bot from @BotFather and four environment variables, see `docs/telegram.md`.
 22. [ ] Postponed (not now): PWA / offline mode.

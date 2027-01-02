@@ -16,6 +16,7 @@ bank for the API and for what comes next (accounts, progress on the server).
 | `progress` | each student's progress, the same structure the site keeps in the browser |
 | `answer_stats` | per task type: how many first, unaided answers and how many of them correct; no user ids or IPs |
 | `league_members`, `league_points` | who joined the weekly league, and each member's points per week |
+| `telegram_links`, `telegram_codes` | students' linked Telegram chats for reminders, and one-time link codes (hashed, 15 minutes); see `docs/telegram.md` |
 | `duels`, `duel_players` | duels: format, seed, a week's expiry; each player's name, SHA-256 of their token, server start time, answers and checked score |
 
 ## Set up once

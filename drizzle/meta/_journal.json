@@ -43,6 +43,13 @@
       "when": 1798893878116,
       "tag": "0005_league",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798895100358,
+      "tag": "0006_telegram",
+      "breakpoints": true
     }
   ]
 }

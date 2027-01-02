@@ -170,3 +170,24 @@ export const leaguePoints = pgTable("league_points", {
     points: integer("points").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
 }, (t) => [primaryKey({ columns: [t.week, t.userId] }), index("league_points_week").on(t.week, t.points)]);
+
+/**
+ * Telegram reminders. A student links their chat by opening the bot with a one-time code from the site;
+ * only the code's SHA-256 is stored, and it lasts 15 minutes. /stop in the bot unlinks.
+ */
+export const telegramLinks = pgTable("telegram_links", {
+    userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+    chatId: text("chat_id").notNull().unique(),
+    /** The language of the reminders: the site's language when the student linked. */
+    locale: text("locale").notNull(),
+    linkedAt: timestamp("linked_at", { withTimezone: true }).notNull(),
+    /** The Bishkek day of the last reminder, so a retried cron run does not send twice. */
+    lastRemindedDay: integer("last_reminded_day"),
+});
+
+export const telegramCodes = pgTable("telegram_codes", {
+    codeHash: text("code_hash").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

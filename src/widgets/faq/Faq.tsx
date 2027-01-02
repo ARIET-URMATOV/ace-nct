@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { getLocalize, L } from "@/shared/lib/text";
 import { Section } from "@/shared/ui/Section";
+import { SUPPORT_EMAIL, SUPPORT_EMAIL_SHOWN } from "@/features/practice/report";
 
-const mail = <a href="mailto:support@acenct.kg" className="text-pen underline underline-offset-4">support@acenct.kg</a>;
+const mail = <a href={`mailto:${SUPPORT_EMAIL}`} className="text-pen underline underline-offset-4">{SUPPORT_EMAIL}</a>;
 
 const questions = [
     {
@@ -51,12 +52,12 @@ const Faq = async () => {
     const ky = l.locale === "ky";
     const items: { q: string; a: ReactNode }[] = [
         ...questions.map(({ q, a }) => ({ q: l(q), a: l(a) })),
-        {
+        ...(SUPPORT_EMAIL_SHOWN ? [{
             q: l(L("Как сообщить об ошибке в задаче?", "Маселедеги ката тууралуу кантип кабарлоого болот?")),
             a: ky
                 ? <>Ар бир маселенин астында «Маселедеги ката тууралуу кабарлоо» шилтемеси бар: катанын түрүн тандаңыз, ошондо маселенин номери менен даяр кат ачылат. Же {mail} дарегине жазыңыз.</>
                 : <>Под каждой задачей есть ссылка «Сообщить об ошибке в задаче»: выберите тип ошибки, и откроется готовое письмо с номером задачи. Или напишите на {mail}.</>,
-        },
+        }] : []),
     ];
 
     return (

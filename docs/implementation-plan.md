@@ -50,7 +50,8 @@ are filters over one shared skill bank, not separate products.
        numbers, Russian and Kyrgyz; each checked on 300 seeds and against an independent solution.
 15. [x] Formulas with KaTeX; free answers evaluated as expressions (`4√13`, `1 + 3π/2`, `33 1/3`).
 16. [ ] Second subject (Russian language).
-17. [x] Question reports and answer statistics: "report an error" on every task (mailto); each task
+17. [x] Question reports and answer statistics: "report an error" on every task (mailto, hidden for now by
+       `SUPPORT_EMAIL_SHOWN` until the mailbox exists); each task
        page shows the share of students who solve it (first unaided tries, counted per task type in
        Neon, shown from 30 attempts).
 18. [x] Accounts + server storage: email and password, rate-limited sign-in, progress merged across

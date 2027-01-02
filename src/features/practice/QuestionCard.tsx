@@ -7,6 +7,7 @@ import { useLocalize } from "@/shared/hooks/useLocalize";
 import { MathText } from "@/shared/ui/MathText";
 import { DrawingView } from "@/shared/ui/DrawingView";
 import { ReportProblem } from "./ReportProblem";
+import { SUPPORT_EMAIL_SHOWN } from "./report";
 
 export interface AnswerResult {
     correct: boolean;
@@ -336,9 +337,11 @@ export const QuestionCard = ({ question, label, onAnswer, onNext, isLast }: IQue
                 )}
             </div>
 
-            <div className="border-t border-rule px-5 sm:px-6 py-3">
-                <ReportProblem questionId={question.id} prompt={question.prompt} studentAnswer={studentAnswer} />
-            </div>
+            {SUPPORT_EMAIL_SHOWN && (
+                <div className="border-t border-rule px-5 sm:px-6 py-3">
+                    <ReportProblem questionId={question.id} prompt={question.prompt} studentAnswer={studentAnswer} />
+                </div>
+            )}
         </div>
     );
 };

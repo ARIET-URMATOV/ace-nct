@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getLocalize, L } from '@/shared/lib/text';
+import { SUPPORT_EMAIL, SUPPORT_EMAIL_SHOWN } from '@/features/practice/report';
 
 // TODO: replace with the real accounts before launch.
 const socialLinks = [
@@ -38,7 +39,7 @@ const Footer = async () => {
                 <div>
                     <p className='font-semibold'>{t('Контакты', 'Байланыш')}</p>
                     <ul className='mt-3 space-y-2'>
-                        <li><a href="mailto:support@acenct.kg" className={linkClass}>support@acenct.kg</a></li>
+                        {SUPPORT_EMAIL_SHOWN && <li><a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>{SUPPORT_EMAIL}</a></li>}
                         <li><a href="tel:+996508100165" className={linkClass}>+996 508 100 165</a></li>
                     </ul>
                 </div>

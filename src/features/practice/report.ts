@@ -1,5 +1,8 @@
 export const SUPPORT_EMAIL = "support@acenct.kg";
 
+/** Hidden until the mailbox is set up and there is an audience: the address, the FAQ answer and the report link. */
+export const SUPPORT_EMAIL_SHOWN = false;
+
 export const reportReasons = ["statement", "answer", "explanation", "translation", "other"] as const;
 export type ReportReason = (typeof reportReasons)[number];
 

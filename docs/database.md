@@ -91,4 +91,5 @@ at most 10 answers for one task type in a batch.
 ## Changing the schema
 
 Edit `src/shared/db/schema.ts`, run `bun db:generate` and commit the new file in `drizzle/`.
-`bun bank:build` applies migrations before writing.
+`bun bank:build` applies migrations before writing. To apply only the migrations, without rewriting
+the task bank, run `bun db:migrate`.
